@@ -702,8 +702,8 @@ body.performance-lite:not(.no-motion) .hero,body.performance-lite:not(.no-motion
 <div id="arabicAccountGate" class="arabic-account-gate hidden" role="dialog" aria-modal="true" aria-labelledby="arabicGateTitle">
  <div class="arabic-gate-card">
   <div class="arabic-gate-brand">ع</div>
-  <h1 id="arabicGateTitle">بازی‌خانه عربی</h1>
-  <p class="arabic-gate-sub">برای ورود به بازی، وارد حساب کاربری شو، حساب تازه بساز یا به‌صورت مهمان وارد شو.</p>
+  <h1 id="arabicGateTitle">به بازی عربی خوش آمدی</h1>
+  <p class="arabic-gate-sub">برای ادامه، حساب قبلی‌ات را بازیابی کن، حساب تازه بساز یا به‌صورت مهمان وارد شو.</p>
   <div id="arabicGateContent">
    <button class="arabic-gate-option primary" onclick="arabicGateShowEmail('login')"><b>🔄 بازیابی حساب کاربری</b><small>ورود به حساب قبلی و بازگرداندن پیشرفت</small></button>
    <button class="arabic-gate-option" onclick="arabicGateShowEmail('signup')"><b>✨ ساخت حساب جدید</b><small>ثبت ایمیل و تأیید آن با کد شش‌رقمی</small></button>
@@ -3438,94 +3438,4 @@ window.openTreasureQuest=openTreasureQuest;window.startTreasureQuest=startTreasu
 })();
 
 </script>
-
-<style id="v153-arabic-house-menu">
-/* V153: یکپارچه‌سازی منو با هویت سبز-فیروزه‌ای بازی */
-:root{--blue:#164b46;--red:#79d98b;--pale:#e4f6ed;--ink:#183a36;--mint:#bdf4dc;--gold:#a8e878}
-body{background:radial-gradient(ellipse at 12% 4%,#174f43 0%,transparent 38%),linear-gradient(145deg,#082c28,#0b3b34 56%,#10564b)!important;color:#e8fff4!important}
-body .card{background:linear-gradient(145deg,#123f37 0%,#155044 58%,#176052 100%)!important;border:1px solid #65a88a!important;color:#eafff4!important;box-shadow:0 9px 28px #001d1a55!important}
-body h1,body h2,body h3,body .tile b{color:#c9ffe4!important}
-body .muted,body .creator,body .foot,body .tile small{color:#b5d8cb!important}
-body .tile,body button.tile,body .answer,body .secondary,body .home-accordion>summary,body .verb-tabs button,body .verb-choice{background:linear-gradient(145deg,#153c38,#1b5148)!important;border:1px solid #4c8e78!important;color:#e8fff4!important;box-shadow:0 4px 0 #092d29,0 8px 17px #001b1838!important}
-body .tile b{color:#bdf4d7!important}
-body .primary,body button.primary{background:linear-gradient(110deg,#83df76,#8cf0c6)!important;color:#082c28!important;box-shadow:0 5px 0 #347b58,0 9px 20px #001d1a55!important}
-body .answer.selected,body .verb-choice.selected{background:#1c6554!important;border:2px solid #a5ee8b!important;color:#fff!important}
-body .field,body input,body textarea,body select{background:#f3fff9!important;color:#153b34!important;border-color:#79b99a!important}
-body .progress{background:#28564b!important}body .bar{background:linear-gradient(90deg,#83df76,#8cf0c6)!important}
-body .home-accordion{border-color:#4b8d77!important;background:transparent!important}
-body .home-accordion>summary{border-radius:15px!important}
-body .accordion-content{color:#eafff4!important}
-body .hero{display:none!important}
-#home>h2{font-size:1.45rem!important;text-align:center;margin:3px 0 12px!important}
-#home>p.muted{display:none!important}
-#home>.backrow{display:none!important}
-/* درگاه حساب کاربری همچنان قبل از صفحهٔ خوشامدگویی نمایش داده می‌شود */
-.arabic-account-gate{background:radial-gradient(circle at 15% 10%,#2a826d66,transparent 34%),linear-gradient(145deg,#082c28fa,#10564bfa)!important}
-.arabic-gate-card{background:linear-gradient(155deg,#123f37,#155044 65%,#176052)!important;border:1px solid #65a88a!important;color:#eafff4!important}
-.arabic-gate-card h1{color:#d1ffe6!important}.arabic-gate-sub{color:#b5d8cb!important}
-.arabic-gate-brand{background:linear-gradient(145deg,#83df76,#8cf0c6)!important;color:#082c28!important;box-shadow:0 7px 0 #347b58!important}
-.arabic-gate-option,.arabic-gate-option.primary,.arabic-gate-option.guest{background:linear-gradient(145deg,#194b41,#205b4e)!important;border:1px solid #57977d!important;color:#effff6!important;box-shadow:0 4px 0 #0a302a!important}
-.arabic-gate-option b{color:#d1ffe6!important}.arabic-gate-option small{color:#b5d8cb!important}
-#v153Welcome{position:fixed;inset:0;z-index:10030;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto;direction:rtl;background:radial-gradient(ellipse at 12% 8%,#155244 0%,transparent 42%),linear-gradient(145deg,#082c28,#0c4038 58%,#10594d);color:#effff6;text-align:center}
-#v153Welcome.show{display:flex}
-#v153Welcome .welcome-card{width:min(100%,680px);padding:clamp(28px,7vw,58px) clamp(18px,5vw,42px);border:1px solid #69a88b;border-radius:34px;background:linear-gradient(145deg,#123f37df,#15594ddf);box-shadow:0 25px 75px #001b19aa,inset 0 1px 0 #ffffff18}
-#v153Welcome .welcome-title{margin:0 auto 12px;font-size:clamp(2.25rem,8vw,4.2rem);font-weight:1000;line-height:1.35;letter-spacing:-1.5px;background:linear-gradient(90deg,#fff,#c7b6ff,#85efce);-webkit-background-clip:text;background-clip:text;color:transparent!important}
-#v153Welcome .welcome-subtitle{margin:0 0 22px;color:#c6f5e2;font-size:clamp(1.05rem,3.8vw,1.45rem);font-weight:800}
-#v153Welcome .welcome-credit{display:inline-block;margin:0 auto 14px;padding:10px 24px;border:1px solid #557b94;border-radius:999px;background:#172c40;color:#baf4df;font-size:clamp(.95rem,3.3vw,1.22rem);font-weight:900}
-#v153Welcome .welcome-grade{margin:14px 0 32px;color:#c2ddd3;font-size:1.05rem}
-#v153Welcome .welcome-enter{min-width:min(100%,280px);padding:17px 30px;border:0;border-radius:22px;background:linear-gradient(110deg,#83df76,#8cf0c6);color:#082c28;font:inherit;font-size:1.2rem;font-weight:1000;box-shadow:0 7px 0 #347b58,0 12px 25px #001b1a66;cursor:pointer}
-#v153Welcome .welcome-enter:active{transform:translateY(3px);box-shadow:0 3px 0 #347b58}
-@media(max-width:420px){#v153Welcome .welcome-card{border-radius:25px;padding:35px 18px}#v153Welcome .welcome-grade{margin-bottom:26px}}
-</style>
-<div id="v153Welcome" aria-modal="true" role="dialog" aria-labelledby="v153WelcomeTitle">
- <section class="welcome-card">
-  <h1 id="v153WelcomeTitle" class="welcome-title">بازی‌خانه عربی</h1>
-  <p class="welcome-subtitle">ماجراجویی در دنیای عربی</p>
-  <div class="welcome-credit">طراح و سازنده: امیرعلی زارع</div>
-  <div class="welcome-credit">با تشکر از استاد جلی</div>
-  <p class="welcome-grade">آموزش تعاملی پایه نهم</p>
-  <button class="welcome-enter" type="button" id="v153WelcomeEnter">ورود به بازی</button>
- </section>
-</div>
-<script id="v153WelcomeFlow">
-(function(){
- 'use strict';
- var welcome=document.getElementById('v153Welcome');
- var entered=false;
- var welcomePresented=false;
- function showWelcome(){
-  if(!welcome||entered||welcomePresented)return;
-  entered=true;
-  welcomePresented=true;
-  welcome.classList.add('show');
-  document.body.style.overflow='hidden';
- }
- function enterGame(){
-  if(!welcome)return;
-  welcome.classList.remove('show');
-  document.body.style.overflow='';
-  window.scrollTo(0,0);
- }
- var enter=document.getElementById('v153WelcomeEnter');
- if(enter)enter.addEventListener('click',enterGame);
- // Only the first successful entry after the initial account gate opens the welcome screen.
- var oldHide=window.arabicGateHide;
- if(typeof oldHide==='function'){
-  window.arabicGateHide=function(){
-   var result=oldHide.apply(this,arguments);
-   if(!welcomePresented)setTimeout(showWelcome,90);
-   return result;
-  };
- }
- // If a remembered guest/session bypasses the gate, show the same welcome once the loader is gone.
- document.addEventListener('DOMContentLoaded',function(){
-  var gate=document.getElementById('arabicAccountGate');
-  var loader=document.getElementById('startupLoader');
-  setTimeout(function(){
-   if(!welcomePresented&&gate&&gate.classList.contains('hidden')&&(!loader||loader.classList.contains('loader-hidden')))showWelcome();
-  },180);
- });
-})();
-</script>
-
 </body></html>
