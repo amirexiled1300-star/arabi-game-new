@@ -702,8 +702,8 @@ body.performance-lite:not(.no-motion) .hero,body.performance-lite:not(.no-motion
 <div id="arabicAccountGate" class="arabic-account-gate hidden" role="dialog" aria-modal="true" aria-labelledby="arabicGateTitle">
  <div class="arabic-gate-card">
   <div class="arabic-gate-brand">ع</div>
-  <h1 id="arabicGateTitle">به بازی عربی خوش آمدی</h1>
-  <p class="arabic-gate-sub">برای ادامه، حساب قبلی‌ات را بازیابی کن، حساب تازه بساز یا به‌صورت مهمان وارد شو.</p>
+  <h1 id="arabicGateTitle">بازی‌خانه عربی</h1>
+  <p class="arabic-gate-sub">برای ورود به بازی، وارد حساب کاربری شو، حساب تازه بساز یا به‌صورت مهمان وارد شو.</p>
   <div id="arabicGateContent">
    <button class="arabic-gate-option primary" onclick="arabicGateShowEmail('login')"><b>🔄 بازیابی حساب کاربری</b><small>ورود به حساب قبلی و بازگرداندن پیشرفت</small></button>
    <button class="arabic-gate-option" onclick="arabicGateShowEmail('signup')"><b>✨ ساخت حساب جدید</b><small>ثبت ایمیل و تأیید آن با کد شش‌رقمی</small></button>
@@ -3239,6 +3239,292 @@ window.openTreasureQuest=openTreasureQuest;window.startTreasureQuest=startTreasu
    goHome();
   }
  },true);
+})();
+</script>
+
+<script id="quiz-quality-v153">
+/* Quiz quality pass: consistent option families, four unique distractors,
+   balanced distractor rotation, and clearer NeoQuiz stems. */
+(function(){
+ 'use strict';
+ function norm(v){return String(v==null?'':v).normalize('NFKC').replace(/[\u064B-\u065F\u0670ـ]/g,'').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[\s\u200c\u200d]+/g,' ').trim().toLowerCase()}
+ function unique(arr){var seen=Object.create(null),out=[];(arr||[]).forEach(function(v){if(v==null)return;v=String(v).trim();var k=norm(v);if(v&&k&&!seen[k]){seen[k]=true;out.push(v)}});return out}
+ function shuffle(arr){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+ function quoted(q){var m=String(q||'').match(/[«"]([^»"]+)[»"]/);return m?m[1]:''}
+ function dictionaries(){return Array.isArray(window.treasureMuajam148)?window.treasureMuajam148:[]}
+ function isPronoun(v){var z=norm(v).replace(/ی/g,'ي').replace(/^ـ/,'');return /^(هُما|هُم|هُوَ|هِيَ|أَنا|نَحنُ|أَنتَ|أَنتِ|أَنتُم|أَنتُنَّ|هِم|هِما|نا|كَ|كِ)$/.test(z)}
+ function inferKind(ar,fa,key){
+  if(isPronoun(ar))return 'pronoun';
+  if(key==='sent')return 'phrase';
+  if(typeof isGrammarLabel==='function'&&isGrammarLabel(fa))return 'grammar';
+  if(/^(يَ|يُ|تَ|تُ|أَ|أُ|نَ|نُ)/.test(String(ar||''))||/^(می[‌\s]?|نمی[‌\s]?|بنشین|بیا|بفرما|برو|بخوان|بنویس|نرو|ننشین|نگو|نکنید|ننویسید)/.test(String(fa||''))||/(کرد|کردم|کردی|کردیم|کردند|شد|شدم|شدند|داد|دادم|رفت|رفتم|آمد|آمدم|گفت|گفتم|پرسید|گرفت|خواست|ماند|آورد|برد|زد|خواند|نوشت|کردن|شدن|دادن|گرفتن|آوردن|بردن|می‌کند|می‌کنند|می‌کرد|می‌کردند)$/.test(String(fa||'')))return 'verb';
+  if(String(fa||'').trim().split(/\s+/).length>=2)return 'phrase';
+  return key==='grammar'?'grammar':'noun';
+ }
+ function entryFor(q,lesson,answer){
+  var target=quoted(q),all=dictionaries(),local=all[lesson]||[],found=local.find(function(x){return x&&x[0]&&norm(x[0])===norm(target)});
+  if(found)return found;
+  for(var i=0;i<all.length;i++){found=(all[i]||[]).find(function(x){return x&&x[0]&&norm(x[0])===norm(target)});if(found)return found}
+  if(answer){for(var ai=0;ai<all.length;ai++){found=(all[ai]||[]).find(function(x){return x&&x[0]&&(norm(x[0])===norm(answer)||norm(x[1])===norm(answer))});if(found)return found}}
+  if(typeof lessonData!=='undefined'){
+   for(var li=0;li<lessonData.length;li++){
+    var d=lessonData[li]||{};
+    for(var key of ['v','grammar','sent']){
+     found=(d[key]||[]).find(function(x){return x&&(norm(x[0])===norm(target)||answer&&(norm(x[0])===norm(answer)||norm(x[1])===norm(answer)))});
+     if(found)return [found[0],found[1],inferKind(found[0],found[1],key)];
+    }
+   }
+  }
+  return null;
+ }
+ function lessonPools(lesson){
+  var all=dictionaries(),local=all[lesson]||[],allEntries=all.flat(),ar=[],fa=[];
+  allEntries.forEach(function(x){if(!x)return;if(x[0])ar.push(String(x[0]));if(x[1])fa.push({text:String(x[1]),kind:x[2]||'noun',lesson:lesson})});
+  if(typeof lessonData!=='undefined')lessonData.forEach(function(d,li){
+   (d.v||[]).forEach(function(x){if(x&&x[0])ar.push(x[0]);if(x&&x[1])fa.push({text:x[1],kind:inferKind(x[0],x[1],'v'),lesson:li})});
+   (d.sent||[]).forEach(function(x){if(x&&x[0])ar.push(x[0]);if(x&&x[1])fa.push({text:x[1],kind:'phrase',lesson:li})});
+   (d.grammar||[]).forEach(function(x){if(x&&x[0])ar.push(x[0]);if(x&&x[1])fa.push({text:x[1],kind:inferKind(x[0],x[1],'grammar'),lesson:li})});
+  });
+  if(typeof lessonExerciseBank!=='undefined')lessonExerciseBank.forEach(function(ex,li){(ex||[]).forEach(function(x){if(!x)return;[x.a].concat(x.w||[]).forEach(function(v){if(v)fa.push({text:String(v),kind:inferKind('',v,'exercise'),lesson:li})})})});
+  return {local:local,entries:allEntries,arabic:unique(ar),persian:fa};
+ }
+ function isGrammarLabel(v){return /^(جمع(?: مکسر| مذکر سالم| مؤنث سالم)?|مفرد|مثنّی|مثنی|ماضی|مضارع|امر|فاعل|مفعول|مضاف|مضاف‌الیه|صفت|فعل|اسم|حرف|متکلم|غایب|مخاطب|نهی|وزن|ریشه|شناسه|قید|برای دو نفر|ساخت نهی|فعل؛|اسم؛)/.test(String(v||''))}
+ function isPersianMeta(answer){return isGrammarLabel(answer) || /،/.test(String(answer||''))&&/[گچپژکی]/.test(String(answer||''))}
+ function classify(q,answer,lesson,pools){
+  var s=String(q||''),a=String(answer||''),target=quoted(s),entry=entryFor(s,lesson,a);
+  if(/=|\s:\s/.test(a))return 'pair';
+  if(/[0-9۰-۹]/.test(a)||/^\d{1,2}:\d{2}$/.test(a))return 'numeric';
+  if(/واژهٔ عربی|واژه عربی|کلمهٔ عربی|کلمه عربی|عبارت عربی/.test(s)&&/معادل درست|ترجمه|معنی/.test(s))return 'persian';
+  if(/معادل عربی|برابر عربی|صورت عربی/.test(s))return 'arabic';
+  if(!isGrammarLabel(a)&&inferKind(target,a,'v')==='verb'&&/بررسی|کاربرد|ویژگی|معنی|ترجمه/.test(s))return 'persian';
+  var isAr=pools.arabic.some(function(x){return norm(x)===norm(a)}),isFa=pools.persian.some(function(x){return norm(x.text)===norm(a)});
+  if(isPersianMeta(a))return 'persian-meta';
+  if(isFa&&!isAr)return 'persian';
+  if(isAr&&!isFa)return 'arabic';
+  if(/نوع جمع|از نظر شمار|چه نوع جمع|نقش دستوری|ویژگی دستوری|قاعده|کاربرد ساختار|توضیح دربارهٔ|تحلیل دربارهٔ|توضیح آموزشی|جمع‌بندی درست|نکتهٔ اصلی/.test(s))return 'persian-meta';
+  if(/مفرد|جمعِ|جمع «|مضارع|ماضی|فعل امر|امرِ|وزن|ریشه|حروف اصلی|مترادف|متضاد|نشانهٔ مثنّی|نشانهٔ مثنی/.test(s)){
+   if(entry && /^(noun|plural|verb|adj|phrase)$/.test(entry[2]||''))return 'arabic';
+   if(/مفرد|جمعِ|جمع «|مضارع|ماضی|فعل امر|امرِ|وزن|ریشه|حروف اصلی|مترادف|متضاد|نشانهٔ مثنّی|نشانهٔ مثنی/.test(s) && !/نوع جمع|از نظر شمار/.test(s))return 'arabic';
+  }
+  if(entry && target && norm(entry[0])===norm(target)){
+   if(/معنی|ترجمه|معادل فارسی|چه معنایی|مفهوم/.test(s))return 'persian';
+   if(/کدام واژه|کدام صورت|کدام شکل|کدام است/.test(s) && /مفرد|جمع|مضارع|ماضی|امر/.test(s))return 'arabic';
+  }
+  if(isAr&&!isFa)return 'arabic';
+  if(isFa&&!isAr)return 'persian';
+  if(/معنی|ترجمه|معادل فارسی|به فارسی|مفهوم|چه معنایی/.test(s))return 'persian';
+  if(/[گچپژک]/.test(a))return 'persian';
+  if(/[\u0600-\u06ff]/.test(a))return 'arabic';
+  return 'persian';
+ }
+ function kindOf(q,lesson,answer){var e=entryFor(q,lesson,answer),a=quoted(q);if(isPronoun(a)||isPronoun(answer))return 'pronoun';var inferred=inferKind(a,answer,'v');if(inferred==='verb')return 'verb';if(e){if(e[2]==='grammar'&&!isGrammarLabel(answer)&&String(answer||'').trim().split(/\s+/).length>=2)return 'phrase';return e[2]||'noun'}return inferred||'noun'}
+ function pairPool(q,lesson){var s=String(q||''),out=[];if(typeof lessonData!=='undefined')lessonData.forEach(function(d){if(/قاعده|ساختار|دستوری|نمونه و قاعده/.test(s))(d.grammar||[]).forEach(function(x){if(x&&x[0]&&x[1])out.push(x[0]+': '+x[1])});else if(/عبارت|جمله|ترجمه/.test(s))(d.sent||[]).forEach(function(x){if(x&&x[0]&&x[1])out.push(x[0]+' = '+x[1])});else (d.v||[]).forEach(function(x){if(x&&x[0]&&x[1])out.push(x[0]+' = '+x[1])})});return unique(out)}
+ function grammarPool(lesson){
+  var arr=[];function add(v){if(v&&isGrammarLabel(v))arr.push(String(v))}
+  if(typeof lessonData!=='undefined')lessonData.forEach(function(d){(d.grammar||[]).forEach(function(x){if(x&&x[1])add(x[1])})});
+  if(typeof lessonExerciseBank!=='undefined')lessonExerciseBank.forEach(function(ex){(ex||[]).forEach(function(x){if(!x)return;[x.a].concat(x.w||[]).forEach(add)})});
+  [typeof ruleQuestionBank!=='undefined'?ruleQuestionBank:null,typeof curriculumOnlyBanks!=='undefined'?curriculumOnlyBanks:null].forEach(function(obj){if(!obj)return;Object.keys(obj).forEach(function(k){var rows=obj[k];if(Array.isArray(rows))rows.forEach(function(row){if(Array.isArray(row))row.forEach(add);else if(row&&typeof row==='object')Object.keys(row).forEach(function(z){add(row[z])})})})});
+  return unique(arr);
+ }
+ function sourceCandidates(q,answer,lesson,type,pools){
+  var target=quoted(q),entry=entryFor(q,lesson,answer),kind=kindOf(q,lesson,answer),local=pools.local,all=pools.entries,arr=[];
+  if(type==='pair')return pairPool(q,lesson).filter(function(x){return norm(x)!==norm(answer)});
+  if(type==='numeric')return [];
+  if(type==='persian-meta'){var exact=[],ex=(typeof lessonExerciseBank!=='undefined'&&lessonExerciseBank[lesson])||[];ex.forEach(function(x){if(x&&x.q&&norm(x.q)===norm(q))(x.w||[]).forEach(function(v){if(v)exact.push(v)})});return unique(exact.concat(grammarPool(lesson),['اسم فاعل','اسم مفعول','مفرد مؤنث','مثنّی مذکر','جمع مذکر','جمع مؤنث','فعل ماضی','فعل مضارع','فعل امر','فاعل جمله','مفعول‌به','امر جمع مذکر','ماضی مؤنث','مضارع غایب','جمع مکسر','جمع مذکر سالم','جمع مؤنث سالم'])).filter(function(x){return norm(x)!==norm(answer)})};
+  if(type==='arabic'){
+   var s=String(q||'');
+   if(kind==='pronoun' || isPronoun(answer) || isPronoun(target)){
+    var pronouns=['هُما','هُم','هُوَ','هِيَ','أَنا','نَحنُ','أَنتَ','أَنتِ','أَنتُم','أَنتُنَّ','ـهِم','ـهِما','ـنا'];
+    arr=pronouns.filter(function(x){return norm(x)!==norm(answer)});
+   }else if(/مفرد/.test(s)){
+    all.forEach(function(x){if(x&&x[3])arr.push(x[3])});
+    all.forEach(function(x){if(x&&x[2]==='noun')arr.push(x[0])});
+   }else if(/جمعِ|جمع «|جمع واژه/.test(s)){
+    all.forEach(function(x){if(x&&x[6])arr.push(x[6])});
+    all.forEach(function(x){if(x&&x[2]==='plural')arr.push(x[0])});
+   }else if(/مضارع/.test(s)){
+    for(var li=0;li<lessonExerciseBank.length;li++)(lessonExerciseBank[li]||[]).forEach(function(x){[x.a].concat(x.w||[]).forEach(function(v){if(v&&/^[يتأن][\u0600-\u06FF]/.test(v))arr.push(v)})});
+    all.forEach(function(x){if(x&&x[2]==='verb')arr.push(x[0])});
+   }else if(/ماضی/.test(s)){
+    all.forEach(function(x){if(x&&x[2]==='verb')arr.push(x[0])});
+   }else{
+    var wanted=entry?(entry[2]||'noun'):'noun';
+    all.forEach(function(x){if(x&&x[0]&&((x[2]||'noun')===wanted || (wanted==='plural'&&['noun','plural'].indexOf(x[2]||'noun')>=0)))arr.push(x[0])});
+   }
+   if(kind==='pronoun'){} else if(/مفرد|جمعِ|جمع «|جمع واژه|مضارع|ماضی/.test(s)){} else {arr=arr.concat(all.filter(function(x){return x&&x[0]&&((x[2]||'noun')===kind)}).map(function(x){return x[0]}));if(typeof lessonData!=='undefined')lessonData.forEach(function(d){['v','sent','grammar'].forEach(function(k){(d[k]||[]).forEach(function(x){if(x&&x[0]&&inferKind(x[0],x[1],k)===kind)arr.push(x[0])})})});}
+   if(!arr.length)arr=arr.concat(pools.arabic);
+   return unique(arr).filter(function(x){return norm(x)!==norm(answer)});
+  }
+  // Persian translations: match the same grammatical class first, then its nearest family.
+  var wanted=kind==='pronoun'?'pronoun':(kind||'noun');
+  var localItems=[];local.forEach(function(x){if(x&&x[1]&&((x[2]||'noun')===wanted || (wanted==='plural'&&['noun','plural'].indexOf(x[2]||'noun')>=0) || (wanted==='noun'&&['noun','plural'].indexOf(x[2]||'noun')>=0)))localItems.push(x[1])});
+  if(wanted==='pronoun'&&typeof lessonData!=='undefined')lessonData.forEach(function(d){(d.v||[]).forEach(function(x){if(x&&isPronoun(x[0])&&x[1])localItems.push(x[1])})});
+  var globalItems=[];all.forEach(function(x){if(x&&x[1]&&((x[2]||'noun')===wanted || (wanted==='plural'&&['noun','plural'].indexOf(x[2]||'noun')>=0) || (wanted==='noun'&&['noun','plural'].indexOf(x[2]||'noun')>=0)))globalItems.push(x[1])});
+  if(wanted==='phrase'){
+   var d=(typeof lessonData!=='undefined'&&lessonData[lesson])||{};(d.sent||[]).forEach(function(x){if(x&&x[1])localItems.push(x[1])});
+   for(var k=0;k<lessonData.length;k++)(lessonData[k].sent||[]).forEach(function(x){if(x&&x[1])globalItems.push(x[1])});
+   if(typeof lessonExerciseBank!=='undefined')lessonExerciseBank.forEach(function(ex){(ex||[]).forEach(function(x){if(x&&x.a&&String(x.a).trim().split(/\s+/).length>=2&&!/^(نهی|فاعل|مفعول|ماضی|مضارع|امر|جمع|مفرد)/.test(x.a))globalItems.push(x.a)})});
+  }
+  if(typeof lessonData!=='undefined')lessonData.forEach(function(d,li){
+   (d.v||[]).forEach(function(x){if(x&&x[1]&&inferKind(x[0],x[1],'v')===wanted)localItems.push(x[1])});
+   (d.sent||[]).forEach(function(x){if(x&&x[1]&&wanted==='phrase')localItems.push(x[1])});
+   (d.grammar||[]).forEach(function(x){if(x&&x[1]&&inferKind(x[0],x[1],'grammar')===wanted)localItems.push(x[1])});
+  });
+  if(typeof lessonExerciseBank!=='undefined')lessonExerciseBank.forEach(function(ex){(ex||[]).forEach(function(x){if(!x)return;[x.a].concat(x.w||[]).forEach(function(v){if(v&&inferKind('',v,'exercise')===wanted)localItems.push(v)})})});
+  return unique(localItems.concat(globalItems)).filter(function(x){return norm(x)!==norm(answer)});
+ }
+ function choose3(q,answer,lesson,usage,oldOptions){
+  var pools=lessonPools(lesson),type=classify(q,answer,lesson,pools),candidates=sourceCandidates(q,answer,lesson,type,pools);
+  // Retain original distractors only when they belong to the same option family and are real content.
+  var authored=[];(oldOptions||[]).forEach(function(x){var valid=candidates.some(function(y){return norm(y)===norm(x)});if(type==='persian-meta'&&isGrammarLabel(x))valid=true;if(type==='persian-meta'&&norm(answer).length>35&&norm(x).length>24)valid=true;if(type==='numeric'&&/[0-9۰-۹]/.test(String(x)))valid=true;if(type==='arabic'&&(/مفرد|جمعِ|جمع «|مضارع|ماضی|امر|وزن|ریشه|مترادف|متضاد|نشانه|فصل|روزهای هفته|ترتیب|عدد|ساعت|زمان|چه زمانی/.test(q))&&/[\u0600-\u06FF]/.test(String(x))&&!/[گچپژک]/.test(String(x)))valid=true;if(type==='pair'&&/[=:]/.test(String(x)))valid=true;if(valid&&norm(x)!==norm(answer))authored.push(x)});
+  candidates=unique(authored.concat(candidates)).filter(function(x){return norm(x)!==norm(answer)});
+  var answerLen=norm(answer).replace(/\s/g,'').length;
+  candidates.sort(function(a,b){var ua=usage[norm(a)]||0,ub=usage[norm(b)]||0;var la=Math.abs(norm(a).replace(/\s/g,'').length-answerLen),lb=Math.abs(norm(b).replace(/\s/g,'').length-answerLen);return ua-ub||la-lb||Math.random()-.5});
+  var picks=candidates.slice(0,3);
+  if(picks.length<3){
+   // Broaden only within the same script/family; never insert generic filler text.
+   var backup=type==='arabic'?sourceCandidates(q,answer,lesson,'arabic',pools):type==='persian-meta'?grammarPool(lesson):type==='pair'?pairPool(q,lesson):type==='numeric'?unique(oldOptions||[]):sourceCandidates(q,answer,lesson,'persian',pools);
+   unique(backup).forEach(function(x){if(picks.length<3&&norm(x)!==norm(answer)&&!picks.some(function(y){return norm(y)===norm(x)}))picks.push(x)});
+  }
+  if(picks.length<3)return null;
+  picks.forEach(function(x){usage[norm(x)]=(usage[norm(x)]||0)+1});
+  var opts=shuffle([String(answer)].concat(picks));
+  return {opts:opts,a:opts.findIndex(function(x){return norm(x)===norm(answer)})};
+ }
+ function repairBank(bank,lesson,usage){return (bank||[]).map(function(q){if(!q||!Array.isArray(q.opts))return q;var answer=q.opts[q.a];if(answer==null)return q;var fixed=choose3(q.q,answer,lesson,usage,q.opts.filter(function(x,i){return i!==q.a}));if(fixed){q.opts=fixed.opts;q.a=fixed.a;}return q})}
+ // Repair the ordinary lesson exams and the six practice categories without changing their questions or explanations.
+ if(typeof window.buildLessonQuiz==='function'){
+  var oldLesson=window.buildLessonQuiz;
+  window.buildLessonQuiz=function(lesson){var bank;if(Number(lesson)===0&&typeof lessonOneReviewedBank!=='undefined'&&Array.isArray(lessonOneReviewedBank)){bank=lessonOneReviewedBank.map(function(q){return {q:q.q,opts:q.opts.slice(),a:q.a,explanation:'این پرسش از تمرین‌های مرور کتاب گرفته شده است.'}})}else bank=oldLesson.apply(this,arguments)||[];return repairBank(bank,Number(lesson)||0,Object.create(null))};
+ }
+ if(typeof window.buildBank==='function'){
+  var oldSection=window.buildBank;
+  window.buildBank=function(lesson,section,level){var bank=oldSection.apply(this,arguments)||[];return repairBank(bank,Number(lesson)||0,Object.create(null))};
+ }
+ // Make NeoQuiz stems less repetitive and repair all four options as a coherent set.
+ function improveNeoStem(q,lesson,index){
+  var stem=String(q.q||''),target=quoted(stem);if(!target)return;
+  if(/مفرد|جمعِ|جمع «|مضارع|ماضی|امرِ|وزن|ریشه|حروف اصلی|مترادف|متضاد|نوع جمع|از نظر شمار|نشانهٔ مثنّی|نشانهٔ مثنی/.test(stem))return;
+  var entry=entryFor(stem,lesson);if(!entry)return;
+  var kind=entry[2]||'noun';
+  if(/معنی|ترجمه|معادل فارسی|مفهوم/.test(stem)){
+   var d=(typeof lessonData!=='undefined'&&lessonData[lesson])||{},context=(d.sent||[]).find(function(x){return x&&x[0]&&norm(x[0]).indexOf(norm(target))>=0});
+   if(kind==='verb')q.q='فعل «'+target+'» در این درس چه معنایی می‌رساند؟';
+   else if(kind==='adj')q.q='صفت «'+target+'» چه ویژگی یا حالتی را بیان می‌کند؟';
+   else if(kind==='phrase')q.q='مفهوم عبارت «'+target+'» را در فارسی چگونه بیان می‌کنی؟';
+   else if(context)q.q='در عبارت «'+context[0]+'»، معنی واژهٔ «'+target+'» کدام است؟';
+   else q.q='در متن درس '+(lesson+1)+'، واژهٔ «'+target+'» به چه معناست؟';
+  }
+ }
+ if(Array.isArray(window.treasureLessons)){
+  window.treasureLessons.forEach(function(lesson,li){
+   var usage=Object.create(null),seenQuestions=Object.create(null);
+   (lesson.questions||[]).forEach(function(q,qi){
+    if(!q||!Array.isArray(q.o)||q.a<0||q.a>=q.o.length)return;
+    var answer=q.o[q.a];
+    improveNeoStem(q,li,qi);
+    var old=q.o.filter(function(x,i){return i!==q.a});
+    var fixed=choose3(q.q,answer,li,usage,old);
+    if(fixed){q.o=fixed.opts;q.a=fixed.a;}
+    // Guarantee four distinct options after normalization; retain the authored correct answer.
+    if(q.o.length!==4||unique(q.o).length!==4||q.a<0||q.a>=4){
+     var safe=choose3(q.q,answer,li,usage,[]);if(safe){q.o=safe.opts;q.a=safe.a;}
+    }
+    var key=norm(q.q);if(seenQuestions[key])q.q='برای سنجش دقیق‌تر: '+q.q;seenQuestions[norm(q.q)]=true;
+   });
+  });
+  if(Array.isArray(window.treasureQuestions)&&typeof window.treasureLessonIndex==='number')window.treasureQuestions=window.treasureLessons[window.treasureLessonIndex].questions;
+ }
+})();
+
+</script>
+
+<style id="v153-arabic-house-menu">
+/* V153: یکپارچه‌سازی منو با هویت سبز-فیروزه‌ای بازی */
+:root{--blue:#164b46;--red:#79d98b;--pale:#e4f6ed;--ink:#183a36;--mint:#bdf4dc;--gold:#a8e878}
+body{background:radial-gradient(ellipse at 12% 4%,#174f43 0%,transparent 38%),linear-gradient(145deg,#082c28,#0b3b34 56%,#10564b)!important;color:#e8fff4!important}
+body .card{background:linear-gradient(145deg,#123f37 0%,#155044 58%,#176052 100%)!important;border:1px solid #65a88a!important;color:#eafff4!important;box-shadow:0 9px 28px #001d1a55!important}
+body h1,body h2,body h3,body .tile b{color:#c9ffe4!important}
+body .muted,body .creator,body .foot,body .tile small{color:#b5d8cb!important}
+body .tile,body button.tile,body .answer,body .secondary,body .home-accordion>summary,body .verb-tabs button,body .verb-choice{background:linear-gradient(145deg,#153c38,#1b5148)!important;border:1px solid #4c8e78!important;color:#e8fff4!important;box-shadow:0 4px 0 #092d29,0 8px 17px #001b1838!important}
+body .tile b{color:#bdf4d7!important}
+body .primary,body button.primary{background:linear-gradient(110deg,#83df76,#8cf0c6)!important;color:#082c28!important;box-shadow:0 5px 0 #347b58,0 9px 20px #001d1a55!important}
+body .answer.selected,body .verb-choice.selected{background:#1c6554!important;border:2px solid #a5ee8b!important;color:#fff!important}
+body .field,body input,body textarea,body select{background:#f3fff9!important;color:#153b34!important;border-color:#79b99a!important}
+body .progress{background:#28564b!important}body .bar{background:linear-gradient(90deg,#83df76,#8cf0c6)!important}
+body .home-accordion{border-color:#4b8d77!important;background:transparent!important}
+body .home-accordion>summary{border-radius:15px!important}
+body .accordion-content{color:#eafff4!important}
+body .hero{display:none!important}
+#home>h2{font-size:1.45rem!important;text-align:center;margin:3px 0 12px!important}
+#home>p.muted{display:none!important}
+#home>.backrow{display:none!important}
+/* درگاه حساب کاربری همچنان قبل از صفحهٔ خوشامدگویی نمایش داده می‌شود */
+.arabic-account-gate{background:radial-gradient(circle at 15% 10%,#2a826d66,transparent 34%),linear-gradient(145deg,#082c28fa,#10564bfa)!important}
+.arabic-gate-card{background:linear-gradient(155deg,#123f37,#155044 65%,#176052)!important;border:1px solid #65a88a!important;color:#eafff4!important}
+.arabic-gate-card h1{color:#d1ffe6!important}.arabic-gate-sub{color:#b5d8cb!important}
+.arabic-gate-brand{background:linear-gradient(145deg,#83df76,#8cf0c6)!important;color:#082c28!important;box-shadow:0 7px 0 #347b58!important}
+.arabic-gate-option,.arabic-gate-option.primary,.arabic-gate-option.guest{background:linear-gradient(145deg,#194b41,#205b4e)!important;border:1px solid #57977d!important;color:#effff6!important;box-shadow:0 4px 0 #0a302a!important}
+.arabic-gate-option b{color:#d1ffe6!important}.arabic-gate-option small{color:#b5d8cb!important}
+#v153Welcome{position:fixed;inset:0;z-index:10030;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto;direction:rtl;background:radial-gradient(ellipse at 12% 8%,#155244 0%,transparent 42%),linear-gradient(145deg,#082c28,#0c4038 58%,#10594d);color:#effff6;text-align:center}
+#v153Welcome.show{display:flex}
+#v153Welcome .welcome-card{width:min(100%,680px);padding:clamp(28px,7vw,58px) clamp(18px,5vw,42px);border:1px solid #69a88b;border-radius:34px;background:linear-gradient(145deg,#123f37df,#15594ddf);box-shadow:0 25px 75px #001b19aa,inset 0 1px 0 #ffffff18}
+#v153Welcome .welcome-title{margin:0 auto 12px;font-size:clamp(2.25rem,8vw,4.2rem);font-weight:1000;line-height:1.35;letter-spacing:-1.5px;background:linear-gradient(90deg,#fff,#c7b6ff,#85efce);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+#v153Welcome .welcome-subtitle{margin:0 0 22px;color:#c6f5e2;font-size:clamp(1.05rem,3.8vw,1.45rem);font-weight:800}
+#v153Welcome .welcome-credit{display:inline-block;margin:0 auto 14px;padding:10px 24px;border:1px solid #557b94;border-radius:999px;background:#172c40;color:#baf4df;font-size:clamp(.95rem,3.3vw,1.22rem);font-weight:900}
+#v153Welcome .welcome-grade{margin:14px 0 32px;color:#c2ddd3;font-size:1.05rem}
+#v153Welcome .welcome-enter{min-width:min(100%,280px);padding:17px 30px;border:0;border-radius:22px;background:linear-gradient(110deg,#83df76,#8cf0c6);color:#082c28;font:inherit;font-size:1.2rem;font-weight:1000;box-shadow:0 7px 0 #347b58,0 12px 25px #001b1a66;cursor:pointer}
+#v153Welcome .welcome-enter:active{transform:translateY(3px);box-shadow:0 3px 0 #347b58}
+@media(max-width:420px){#v153Welcome .welcome-card{border-radius:25px;padding:35px 18px}#v153Welcome .welcome-grade{margin-bottom:26px}}
+</style>
+<div id="v153Welcome" aria-modal="true" role="dialog" aria-labelledby="v153WelcomeTitle">
+ <section class="welcome-card">
+  <h1 id="v153WelcomeTitle" class="welcome-title">بازی‌خانه عربی</h1>
+  <p class="welcome-subtitle">ماجراجویی در دنیای عربی</p>
+  <div class="welcome-credit">طراح و سازنده: امیرعلی زارع</div>
+  <div class="welcome-credit">با تشکر از استاد جلی</div>
+  <p class="welcome-grade">آموزش تعاملی پایه نهم</p>
+  <button class="welcome-enter" type="button" id="v153WelcomeEnter">ورود به بازی</button>
+ </section>
+</div>
+<script id="v153WelcomeFlow">
+(function(){
+ 'use strict';
+ var welcome=document.getElementById('v153Welcome');
+ var entered=false;
+ var welcomePresented=false;
+ function showWelcome(){
+  if(!welcome||entered||welcomePresented)return;
+  entered=true;
+  welcomePresented=true;
+  welcome.classList.add('show');
+  document.body.style.overflow='hidden';
+ }
+ function enterGame(){
+  if(!welcome)return;
+  welcome.classList.remove('show');
+  document.body.style.overflow='';
+  window.scrollTo(0,0);
+ }
+ var enter=document.getElementById('v153WelcomeEnter');
+ if(enter)enter.addEventListener('click',enterGame);
+ // Only the first successful entry after the initial account gate opens the welcome screen.
+ var oldHide=window.arabicGateHide;
+ if(typeof oldHide==='function'){
+  window.arabicGateHide=function(){
+   var result=oldHide.apply(this,arguments);
+   if(!welcomePresented)setTimeout(showWelcome,90);
+   return result;
+  };
+ }
+ // If a remembered guest/session bypasses the gate, show the same welcome once the loader is gone.
+ document.addEventListener('DOMContentLoaded',function(){
+  var gate=document.getElementById('arabicAccountGate');
+  var loader=document.getElementById('startupLoader');
+  setTimeout(function(){
+   if(!welcomePresented&&gate&&gate.classList.contains('hidden')&&(!loader||loader.classList.contains('loader-hidden')))showWelcome();
+  },180);
+ });
 })();
 </script>
 
