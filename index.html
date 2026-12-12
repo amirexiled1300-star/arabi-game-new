@@ -659,6 +659,15 @@ body.performance-lite:not(.no-motion) .hero,body.performance-lite:not(.no-motion
 @media(prefers-reduced-motion:reduce){#startupLoader *,#startupLoader:after{animation:none!important;transition:none!important}}
 </style>
 
+
+<style id="contest-lock-and-hide-adventure">
+.contest-lock-wrap{position:relative;margin:10px 0;border-radius:16px;overflow:hidden}
+.contest-lock-wrap .contest-option{margin:0;width:100%;}
+.contest-disabled-option{filter:grayscale(1);}
+.contest-lock-cover{position:absolute;inset:0;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;border:1px solid rgba(255,255,255,.18);border-radius:16px}
+.contest-lock-symbol{font-size:clamp(30px,7vw,48px);filter:drop-shadow(0 2px 6px #000)}
+.contest-lock-cover:focus-visible{outline:3px solid #fff;outline-offset:-5px}
+</style>
 </head><body><div id="startupLoader" role="status" aria-live="polite">
   <div class="startup-ambient startup-ambient-one" aria-hidden="true"></div>
   <div class="startup-ambient startup-ambient-two" aria-hidden="true"></div>
@@ -832,7 +841,7 @@ body.performance-lite:not(.no-motion) .hero,body.performance-lite:not(.no-motion
 <div class="tile-wrap"><button class="tile" onclick="go('practice')"><b>📝 حل سؤالات و تمرین</b><small>برای هر درس ۳۰ سؤال متفاوت به‌همراه تمرین شنیداری</small></button><button class="info-dot" aria-label="راهنمای حل سؤال و تمرین" onclick="showInfo(event,'practice')">!</button></div>
 <div class="tile-wrap"><button class="tile" onclick="go('bookSolutions')"><b>📚 ترجمه و حل تمارین کتاب عربی نهم</b><small>درس را انتخاب کن تا تمام محتوای همان درس را یک‌جا ببینی</small></button><button class="info-dot" aria-label="راهنمای ترجمه و حل تمرین کتاب" onclick="showInfo(event,'bookSolutions')">!</button></div>
 </div><div class="tile-wrap" style="margin-top:12px"><button class="tile" onclick="openMistakes()"><b>📕 دفترچه اشتباهات</b><small>مرور پاسخ‌های غلط، دیدن دلیل پاسخ درست و پیگیری پیشرفت</small></button><button class="info-dot" aria-label="راهنمای دفترچه اشتباهات" onclick="showInfo(event,'mistakes')">!</button></div></div></details>
-<details class="home-accordion"><summary><span>🏆 مسابقات و مأموریت‌ها</span><span class="accordion-hint">نمایش گزینه‌ها</span></summary><div class="accordion-content"><div class="tile-wrap" style="margin-top:10px"><button class="tile" onclick="openCompetitions()"><b>🏆 شرکت در مسابقه</b><small>ورود به بخش رقابت‌های عربی؛ آفلاین یا آنلاین</small></button></div><div class="tile-wrap"><button class="tile" onclick="openAdventure()"><b>⚔️ عملیات نجات واژه‌ها</b><small>۱۰ مأموریت هیجان‌انگیز؛ پاسخ به ۲۰ سؤال از هر درس و پیشروی در نقشه</small></button></div><div class="tile-wrap"><button class="tile treasure-home-feature" onclick="openTreasureQuest()"><b>🏺 نئوکوییز؛ ماجراجویی آموزشی</b><small>۱۰ مأموریت درسی · هر درس ۳۰ سؤال اختصاصی</small><span class="home-feature-badge">⭐ بخش ویژه و جدید</span></button></div></div></details>
+<details class="home-accordion"><summary><span>🏆 مسابقات و مأموریت‌ها</span><span class="accordion-hint">نمایش گزینه‌ها</span></summary><div class="accordion-content"><div class="tile-wrap" style="margin-top:10px"><button class="tile" onclick="openCompetitions()"><b>🏆 شرکت در مسابقه</b><small>ورود به بخش رقابت‌های عربی؛ آفلاین یا آنلاین</small></button></div><div class="tile-wrap"><button class="tile treasure-home-feature" onclick="openTreasureQuest()"><b>🏺 نئوکوییز؛ ماجراجویی آموزشی</b><small>۱۰ مأموریت درسی · هر درس ۳۰ سؤال اختصاصی</small><span class="home-feature-badge">⭐ بخش ویژه و جدید</span></button></div></div></details>
 <details class="home-accordion"><summary><span>🧰 ابزارهای کاربردی</span><span class="accordion-hint">نمایش گزینه‌ها</span></summary><div class="accordion-content"><div class="grid home-groups"><div class="tile-wrap"><button class="tile" onclick="go('translator')"><b>🌐 مترجم عربی به فارسی</b><small>ترجمه واژه‌ها و جمله‌ها و شنیدن تلفظ عربی</small></button><button class="info-dot" aria-label="راهنمای مترجم" onclick="showInfo(event,'translator')">!</button></div>
 <div class="tile-wrap"><button class="tile" onclick="go('offlineConjugator')"><b>🔄 دستیار صرف فعل</b><small>نمایش شکل‌های فعل و معنی فارسی آن‌ها</small></button><button class="info-dot" aria-label="راهنمای دستیار صرف فعل" onclick="showInfo(event,'verb')">!</button></div>
 <div class="tile-wrap"><button class="tile" onclick="go('imperativeWorkshop')"><b>⚙️ کارگاه هوشمند فعل امر</b><small>تبدیل فعل و نمایش شش صیغه خطاب</small></button><button class="info-dot" aria-label="راهنمای کارگاه فعل امر" onclick="showInfo(event,'imperative')">!</button></div>
@@ -857,7 +866,7 @@ body.performance-lite:not(.no-motion) .hero,body.performance-lite:not(.no-motion
 <section id="levelPage" class="card hidden" aria-hidden="true"></section>
 <section id="quiz" class="card hidden"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 id="quizTitle"></h2><span id="quizCount" class="muted"></span></div><div class="progress"><div id="bar" class="bar"></div></div><p id="question" style="font-size:1.1rem;font-weight:bold"></p><div id="answers" class="answerlist"></div><p id="feedback" class="feedback"></p><div class="backrow"><button id="nextBtn" class="primary hidden" onclick="nextQuestion()">سؤال بعدی</button><button class="secondary" onclick="back()">بازگشت</button></div></section>
 <section id="complete" class="card hidden"><h2>نتیجه آزمون 🏆</h2><p id="completeText"></p><div class="score" id="score"></div><p id="completeNote"></p><div class="backrow"><button class="primary" onclick="returnToLevels()">بازگشت به درس‌ها</button></div></section>
-<section id="competitionsPage" class="card hidden"><h2>🏆 بخش مسابقه‌ها</h2><div class="contest-cinematic-wrap"><div class="contest-cinematic-title">پایگاه عملیاتی مسابقات</div><div class="contest-cinematic-stage"><div class="cc-sky"><i></i><b></b></div><div class="cc-trees">🌲　🌲　🌲　🌲　🌲　🌲</div><div class="cc-ground"></div><div class="cc-building cc-one"><span></span><i></i></div><div class="cc-building cc-two"><span></span><i></i></div><div class="cc-heli"><span></span><b></b><i></i></div><div class="cc-label">MILITARY BASE</div></div></div><p class="muted">در مسابقه آفلاین، از هر درس دو نوبت فرصت داری. نتیجه هر نوبت در مجموع امتیازات ثبت می‌شود.</p><div style="display:flex;justify-content:flex-start;margin:0 0 8px"><button class="admin-mini-link" onclick="adminResetContestAttempts()">⚙ مدیریت</button></div><button class="contest-option" onclick="openContestLessons()"><b>📝 مسابقه آفلاین</b><small>۱۰ درس · ۲۰ سؤال دشوار · ۱۵ دقیقه زمان</small></button><button class="contest-option locked" onclick="showLockedFeature()" aria-disabled="true"><b><span class="lock-muted-icon">🔒</span> مسابقه آنلاین</b><small>این قابلیت هنوز فعال نشده است.</small></button><button class="contest-score-shortcut" onclick="openContestScores()">🏅 مجموع امتیازات</button></section>
+<section id="competitionsPage" class="card hidden"><h2>🏆 بخش مسابقه‌ها</h2><div class="contest-cinematic-wrap"><div class="contest-cinematic-title">پایگاه عملیاتی مسابقات</div><div class="contest-cinematic-stage"><div class="cc-sky"><i></i><b></b></div><div class="cc-trees">🌲　🌲　🌲　🌲　🌲　🌲</div><div class="cc-ground"></div><div class="cc-building cc-one"><span></span><i></i></div><div class="cc-building cc-two"><span></span><i></i></div><div class="cc-heli"><span></span><b></b><i></i></div><div class="cc-label">MILITARY BASE</div></div></div><p class="muted">در مسابقه آفلاین، از هر درس دو نوبت فرصت داری. نتیجه هر نوبت در مجموع امتیازات ثبت می‌شود.</p><div style="display:flex;justify-content:flex-start;margin:0 0 8px"><button class="admin-mini-link" onclick="adminResetContestAttempts()">⚙ مدیریت</button></div><div class="contest-lock-wrap"><button type="button" class="contest-option contest-disabled-option" onclick="showContestUnavailable()" aria-disabled="true"><b>📝 مسابقه آفلاین</b><small>۱۰ درس · ۲۰ سؤال دشوار · ۱۵ دقیقه زمان</small></button><div class="contest-lock-cover" role="button" tabindex="0" onclick="showContestUnavailable()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showContestUnavailable()}"><span class="contest-lock-symbol">🔒</span></div></div><div class="contest-lock-wrap"><button type="button" class="contest-option contest-disabled-option" onclick="showContestUnavailable()" aria-disabled="true"><b><span class="lock-muted-icon">🔒</span> مسابقه آنلاین</b><small>این قابلیت هنوز فعال نشده است.</small></button><div class="contest-lock-cover" role="button" tabindex="0" onclick="showContestUnavailable()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showContestUnavailable()}"><span class="contest-lock-symbol">🔒</span></div></div><button class="contest-score-shortcut" onclick="openContestScores()">🏅 مجموع امتیازات</button></section>
 
 <section id="treasureGamePage" class="card hidden treasure-page">
  <div class="treasure-topline"><span>🏺 ماجراجویی باستانی</span><span id="treasureStageBadge">آماده‌سازی</span></div>
@@ -3558,8 +3567,16 @@ window.openTreasureQuest=openTreasureQuest;window.startTreasureQuest=startTreasu
   var close=document.createElement('button');close.id='arabicGatePopoverClose';close.type='button';close.setAttribute('aria-label','بستن');close.textContent='×';close.onclick=function(){window.arabicGateHide()};card.insertBefore(close,card.firstChild);
  }
  var top=document.createElement('button');
- top.id='accountEntryTop';top.type='button';top.innerHTML='<span aria-hidden="true">👤</span><span>حساب کاربری</span>';
+ top.id='accountEntryTop';top.type='button';top.innerHTML='<span aria-hidden="true">👤</span><span>ساخت حساب کاربری</span>';
  top.addEventListener('click',function(){window.arabicGateShow('user')});
+ // Explicit click handler: open the account choices reliably on touch and mouse.
+ top.onclick=function(e){
+  if(e){e.preventDefault();e.stopPropagation();}
+  gate.classList.remove('hidden');
+  gate.style.display='block';
+  document.body.style.overflow='';
+  window.arabicGateHome();
+ };
  document.body.appendChild(top);
  function hasSession(){try{var s=JSON.parse(localStorage.getItem('arabic_baas_session_v1')||'null');return !!(s&&s.access_token&&s.user)}catch(e){return false}}
  function showTop(show){top.classList.toggle('visible',!!show);top.setAttribute('aria-hidden',show?'false':'true')}
@@ -3569,7 +3586,15 @@ window.openTreasureQuest=openTreasureQuest;window.startTreasureQuest=startTreasu
  }
  window.arabicGateHome=function(){
   var c=document.getElementById('arabicGateContent');if(!c)return;
-  c.innerHTML='<button class="arabic-gate-option primary" onclick="arabicGateShowEmail(\'login\')"><b>↩️ بازگشت به حساب کاربری قبلی</b><small>ورود و بازیابی پیشرفت ذخیره‌شده</small></button><button class="arabic-gate-option" onclick="arabicGateShowEmail(\'signup\')"><b>✨ ساخت حساب کاربری جدید</b><small>ساخت حساب با ایمیل و تأیید کد شش‌رقمی</small></button>';
+  c.innerHTML='<button class="arabic-gate-option primary" onclick="arabicGateShowEmail(\'login\')"><b>↩️ بازگشت به حساب کاربری قبلی</b><small>ورود و بازیابی پیشرفت ذخیره‌شده</small></button><button class="arabic-gate-option" onclick="arabicGateShowEmail(\'signup\')"><b>✨ ساخت حساب کاربری جدید</b><small>ساخت حساب با ایمیل و تأیید کد شش‌رقمی</small></button><div id="arabicGateExistingSession"></div>';
+  var session=null;
+  try{session=typeof arabicBaasSession==='function'?arabicBaasSession():JSON.parse(localStorage.getItem('arabic_baas_session_v1')||'null')}catch(e){}
+  var slot=document.getElementById('arabicGateExistingSession');
+  var email=session&&session.user&&session.user.email;
+  if(slot&&email){
+   var safeEmail=typeof escapeHtml==='function'?escapeHtml(email):String(email).replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]});
+   slot.innerHTML='<button class="arabic-gate-option" onclick="arabicGateContinueSession()"><b>ادامه با حساب ذخیره‌شده</b><small>'+safeEmail+'</small></button>';
+  }
  };
  window.arabicGateShow=function(source){
   if(source!=='user')return;
@@ -3650,5 +3675,89 @@ window.openTreasureQuest=openTreasureQuest;window.startTreasureQuest=startTreasu
  if(top){top.style.pointerEvents='auto';top.style.webkitTapHighlightColor='transparent';top.addEventListener('pointerdown',function(e){e.stopPropagation()},true);top.addEventListener('click',function(e){e.stopPropagation()},true)}
  window.refreshProfile();
 })();
+</script>
+
+<script id="account-entry-button-repair-v1">
+(function(){
+  'use strict';
+  function openAccountChoices(event){
+    var target=event && event.target;
+    var button=target && target.closest ? target.closest('#accountEntryTop') : null;
+    if(!button) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
+
+    var gate=document.getElementById('arabicAccountGate');
+    if(!gate) return;
+    gate.classList.remove('hidden');
+    gate.style.display='block';
+    gate.style.visibility='visible';
+    gate.style.opacity='1';
+    gate.style.pointerEvents='auto';
+    gate.style.zIndex='2147483001';
+
+    if(typeof window.arabicGateHome==='function'){
+      window.arabicGateHome();
+    }
+  }
+  document.addEventListener('click', openAccountChoices, true);
+  document.addEventListener('pointerup', openAccountChoices, true);
+})();
+</script>
+\n
+<script id="account-email-flow-bridge-v1">
+(function(){
+  'use strict';
+  function showEmailFlow(mode){
+    var panel=document.getElementById('arabicAccountGate');
+    var content=document.getElementById('arabicGateContent');
+    if(!panel || !content) return;
+    panel.classList.remove('hidden');
+    panel.style.display='block';
+    panel.style.visibility='visible';
+    panel.style.opacity='1';
+    panel.style.pointerEvents='auto';
+    panel.style.zIndex='2147483001';
+    document.body.style.overflow='hidden';
+
+    // The original implementation is retained in the page. Invoke it directly,
+    // with a fallback to the original email form markup if a global binding is shadowed.
+    if(typeof window.arabicGateShowEmail === 'function'){
+      window.arabicGateShowEmail(mode);
+    } else if(typeof arabicGateShowEmail === 'function'){
+      arabicGateShowEmail(mode);
+    } else {
+      content.innerHTML = mode === 'signup'
+        ? '<h2>ساخت حساب کاربری جدید</h2><p class="arabic-gate-sub">ایمیل خودت را وارد کن تا کد تأیید برایت ارسال شود.</p><label class="arabic-gate-label" for="arabicGateEmail">آدرس ایمیل</label><input id="arabicGateEmail" class="arabic-gate-field" type="email" autocomplete="email" placeholder="name@example.com"><div id="arabicGateMsg" class="arabic-gate-message"></div><div class="arabic-gate-actions"><button class="arabic-gate-submit" onclick="arabicGateSendCode()">ارسال کد</button><button class="arabic-gate-back" onclick="arabicGateHome()">بازگشت</button></div>'
+        : '<h2>بازگشت به حساب کاربری قبلی</h2><p class="arabic-gate-sub">ایمیلی را وارد کن که قبلاً با آن حساب ساخته‌ای.</p><label class="arabic-gate-label" for="arabicGateEmail">آدرس ایمیل</label><input id="arabicGateEmail" class="arabic-gate-field" type="email" autocomplete="email" placeholder="name@example.com"><div id="arabicGateMsg" class="arabic-gate-message"></div><div class="arabic-gate-actions"><button class="arabic-gate-submit" onclick="arabicGateSendCode()">ارسال کد</button><button class="arabic-gate-back" onclick="arabicGateHome()">بازگشت</button></div>';
+    }
+  }
+
+  // Explicit delegation prevents inline-handler scope issues in the account menu.
+  document.addEventListener('click', function(event){
+    var button=event.target && event.target.closest ? event.target.closest('#arabicGateContent .arabic-gate-option') : null;
+    if(!button) return;
+    var text=(button.textContent||'').replace(/\s+/g,' ');
+    var mode = /ساخت حساب/.test(text) ? 'signup' : (/بازگشت به حساب کاربری قبلی/.test(text) ? 'login' : null);
+    if(!mode) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if(event.stopImmediatePropagation) event.stopImmediatePropagation();
+    showEmailFlow(mode);
+  }, true);
+})();
+</script>
+
+
+<script id="contest-lock-message">
+function showContestUnavailable(){
+  const message='این قابلیت به دلیل بروز مشکل، فعلاً قفل است.';
+  if(typeof gameAlert==='function'){gameAlert(message);return;}
+  if(typeof showAppModal==='function'){showAppModal(message);return;}
+  const modal=document.getElementById('lockedFeatureModal');
+  if(modal){const t=modal.querySelector('p,.modal-message,[id]');if(t)t.textContent=message;modal.classList.remove('hidden');return;}
+  window.alert(message);
+}
 </script>
 </body></html>
