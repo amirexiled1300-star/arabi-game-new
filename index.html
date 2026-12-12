@@ -682,6 +682,7 @@ body.performance-lite:not(.no-motion) .hero,body.performance-lite:not(.no-motion
 @media(max-width:390px){.word-builder-panel{padding:11px}.word-builder-answer{gap:6px;padding:10px 5px}.word-builder-group{gap:3px}.word-builder-slot{width:30px;height:42px}.word-builder-tile{min-width:39px;min-height:44px;padding:6px 9px}}
 </style>
 
+<style>.word-builder-prompt{margin:12px 0 8px;padding:13px 12px;border:1px solid #d8c6ff66;border-radius:14px;background:linear-gradient(120deg,#ffffff16,#77d8df12);color:#fff;font-size:1rem;font-weight:900;line-height:1.9;text-align:center;box-shadow:inset 0 1px 0 #ffffff18}</style>
 </head><body><div id="startupLoader" role="status" aria-live="polite">
   <div class="startup-ambient startup-ambient-one" aria-hidden="true"></div>
   <div class="startup-ambient startup-ambient-two" aria-hidden="true"></div>
@@ -2807,7 +2808,24 @@ function renderTreasureLessons(){var box=$('treasureLessonSelect');if(!box)retur
 function openTreasureQuest(){stopTreasureQuest();treasureIndex=0;treasureCorrect=0;treasureWrong=0;treasureStage=0;$('treasureIntro').classList.remove('hidden');$('treasurePlay').classList.add('hidden');$('treasureFinish').classList.add('hidden');$('treasureStageBadge').textContent='انتخاب مأموریت';renderTreasureLessons();showPage('treasureGamePage')}
 function exitTreasureToLessons(){stopTreasureQuest();$('treasurePlay').classList.add('hidden');$('treasureFinish').classList.add('hidden');$('treasureIntro').classList.remove('hidden');$('treasureStageBadge').textContent='انتخاب مأموریت';renderTreasureLessons()}
 function exitTreasureToHome(){stopTreasureQuest();showPage('home')}
-function startTreasureQuest(lessonIndex){if(typeof lessonIndex!=='number')lessonIndex=0;var firstLocked=firstLockedTreasureLesson();if(lessonIndex>firstLocked)return;stopTreasureQuest();treasureLessonIndex=lessonIndex;treasureQuestions=treasureLessons[lessonIndex].questions;treasureIndex=0;treasureAngle=0;treasureCorrect=0;treasureWrong=0;$('treasureIntro').classList.add('hidden');$('treasureFinish').classList.add('hidden');$('treasurePlay').classList.remove('hidden');showPage('treasureGamePage');playTreasureStage(0);renderTreasureQuestion()}
+function prepareWordBuilderQuestions(lessonIndex){
+ var vocab=(window.treasureMuajam148&&window.treasureMuajam148[lessonIndex])||[];
+ var pairs=vocab.filter(function(entry){return Array.isArray(entry)&&entry.length>=2&&String(entry[0]||'').trim()&&String(entry[1]||'').trim()});
+ if(!pairs.length)return;
+ for(var n=0;n<10;n++){
+  var q=treasureQuestions[10+n];if(!q)continue;
+  var pair=pairs[n%pairs.length];
+  var buildArabic=(n%2===1);
+  var answer=String(buildArabic?pair[0]:pair[1]).trim();
+  var prompt=buildArabic?'معنی «'+String(pair[1]).trim()+'» در زبان عربی چیست؟':'معنی واژهٔ عربی «'+String(pair[0]).trim()+'» در فارسی چیست؟';
+  var distractors=[];
+  pairs.forEach(function(entry){var candidate=String(buildArabic?entry[0]:entry[1]).trim();if(candidate&&candidate!==answer&&distractors.indexOf(candidate)===-1)distractors.push(candidate)});
+  q.q=prompt;q.o=[answer].concat(distractors.slice(0,3));
+  while(q.o.length<4)q.o.push('گزینهٔ '+(q.o.length+1));
+  q.a=0;
+ }
+}
+function startTreasureQuest(lessonIndex){if(typeof lessonIndex!=='number')lessonIndex=0;var firstLocked=firstLockedTreasureLesson();if(lessonIndex>firstLocked)return;stopTreasureQuest();treasureLessonIndex=lessonIndex;treasureQuestions=treasureLessons[lessonIndex].questions.map(function(q){return Object.assign({},q,{o:Array.isArray(q.o)?q.o.slice():q.o})});prepareWordBuilderQuestions(lessonIndex);treasureIndex=0;treasureAngle=0;treasureCorrect=0;treasureWrong=0;$('treasureIntro').classList.add('hidden');$('treasureFinish').classList.add('hidden');$('treasurePlay').classList.remove('hidden');showPage('treasureGamePage');playTreasureStage(0);renderTreasureQuestion()}
 function renderTreasureQuestion(){stopTreasureTimers();treasureBusy=false;var q=treasureQuestions[treasureIndex];treasureStage=stageForIndex(treasureIndex);if(treasureAudioStage!==treasureStage)playTreasureStage(treasureStage);$('treasureStageBadge').textContent='درس '+(treasureLessonIndex+1)+' · '+['مرحله اول · دروازهٔ هرم','مرحله دوم · کلمه‌چین عربی','مرحله سوم · کامپیوتر باستانی'][treasureStage];$('treasureCounter').textContent='درس '+(treasureLessonIndex+1)+' · سؤال '+(treasureIndex+1)+' از ۳۰';$('treasureScore').textContent='درست: '+treasureCorrect+' · اشتباه: '+treasureWrong+' / ۳۰';$('treasureProgressBar').style.width=(treasureIndex/30*100)+'%';$('treasureQuestion').textContent=q.q;$('treasureFeedback').textContent='';$('treasureFeedback').className='treasure-feedback';if(treasureStage===0)renderPyramid(q);else if(treasureStage===1)renderWordBuilder(q);else renderComputer(q)}
 function renderPyramid(q){
  var scene=$('treasureStageScene');
@@ -2828,18 +2846,19 @@ function renderWordBuilder(q){
  var words=[],current='';
  chars.forEach(function(ch){
   if(/\s/.test(ch)){if(current){words.push(current);current=''}return}
+  if(ch==='\u200c'||ch==='\u200d')return;
   if(/[\u064B-\u065F\u0670]/.test(ch)&&current){current+=ch;return}
   current+=ch;
  });
  if(current)words.push(current);
- var units=[];words.forEach(function(word,wi){Array.from(word).forEach(function(ch){if(/[\u064B-\u065F\u0670]/.test(ch)&&units.length){units[units.length-1].char+=ch;return}units.push({char:ch,id:units.length})})});
+ var units=[];words.forEach(function(word,wi){Array.from(word).forEach(function(ch){if(ch==='\u200c'||ch==='\u200d')return;if(/[\u064B-\u065F\u0670]/.test(ch)&&units.length){units[units.length-1].char+=ch;return}units.push({char:ch,id:units.length})})});
  var tiles=units.slice();for(var i=tiles.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),tmp=tiles[i];tiles[i]=tiles[j];tiles[j]=tmp}
  var slots=new Array(units.length).fill(null),selected=null,dragging=null,suppressClickUntil=0;
  var isArabic=/[\u0600-\u06FF]/.test(answer);
- var groups=words.map(function(word){var count=0;Array.from(word).forEach(function(ch){if(/[\u064B-\u065F\u0670]/.test(ch))return;count++});return count});
+ var groups=words.map(function(word){var count=0;Array.from(word).forEach(function(ch){if(/[\u064B-\u065F\u0670\u200c\u200d]/.test(ch))return;count++});return count});
  var slotHtml='',cursor=0;
  groups.forEach(function(count){slotHtml+='<div class="word-builder-group" dir="rtl">';for(var k=0;k<count;k++){slotHtml+='<button type="button" class="word-builder-slot" data-slot="'+cursor+'" aria-label="جایگاه حرف '+(cursor+1)+'"></button>';cursor++}slotHtml+='</div>'});
- scene.innerHTML='<div class="treasure-scene-label">🧩 کلمه‌چین عربی · کارت حروف را به ترتیب درست بچین</div><div class="word-builder-panel"><div class="word-builder-top"><span>مرحلهٔ دوم</span><b>'+(isArabic?'کلمهٔ عربی را بساز':'معنی فارسی را بساز')+'</b><span>✦</span></div><div class="word-builder-instruction">'+(isArabic?'حروف را جابه‌جا کن تا واژهٔ عربی درست ساخته شود.':'حروف را جابه‌جا کن تا معنی فارسی درست ساخته شود.')+'</div><div class="word-builder-answer" id="wordBuilderAnswer" dir="rtl">'+slotHtml+'</div><div class="word-builder-divider"></div><div class="word-builder-caption">کارت‌های حروف</div><div class="word-builder-tiles" id="wordBuilderTiles" dir="rtl">'+tiles.map(function(t){return '<button type="button" class="word-builder-tile" data-tile="'+t.id+'" draggable="true">'+escapeTreasure(t.char)+'</button>'}).join('')+'</div><div class="word-builder-hint" id="wordBuilderHint">کارت را بکش و در جای مناسب رها کن؛ یا یک کارت و سپس جای خالی را لمس کن.</div><div class="word-builder-actions"><button type="button" class="word-builder-reset" id="wordBuilderReset">↻ پاک‌کردن چیدمان</button><button type="button" class="word-builder-check" id="wordBuilderCheck">بررسی پاسخ ✓</button></div></div>';
+ scene.innerHTML='<div class="treasure-scene-label">🧩 کلمه‌چین عربی · کارت حروف را به ترتیب درست بچین</div><div class="word-builder-panel"><div class="word-builder-top"><span>مرحلهٔ دوم</span><b>'+(isArabic?'کلمهٔ عربی را بساز':'معنی فارسی را بساز')+'</b><span>✦</span></div><div class="word-builder-prompt" dir="rtl">'+escapeTreasure(q.q)+'</div><div class="word-builder-instruction">'+(isArabic?'حروف را جابه‌جا کن تا واژهٔ عربی درست ساخته شود.':'حروف را جابه‌جا کن تا معنی فارسی درست ساخته شود.')+'</div><div class="word-builder-answer" id="wordBuilderAnswer" dir="rtl">'+slotHtml+'</div><div class="word-builder-divider"></div><div class="word-builder-caption">کارت‌های حروف</div><div class="word-builder-tiles" id="wordBuilderTiles" dir="rtl">'+tiles.map(function(t){return '<button type="button" class="word-builder-tile" data-tile="'+t.id+'" draggable="true">'+escapeTreasure(t.char)+'</button>'}).join('')+'</div><div class="word-builder-hint" id="wordBuilderHint">کارت را بکش و در جای مناسب رها کن؛ یا یک کارت و سپس جای خالی را لمس کن.</div><div class="word-builder-actions"><button type="button" class="word-builder-reset" id="wordBuilderReset">↻ پاک‌کردن چیدمان</button><button type="button" class="word-builder-check" id="wordBuilderCheck">بررسی پاسخ ✓</button></div></div>';
  function tileById(id){return tiles.find(function(t){return t.id===id})||units.find(function(t){return t.id===id})}
  function render(){
   scene.querySelectorAll('[data-slot]').forEach(function(el){var id=Number(el.getAttribute('data-slot')),tileId=slots[id];el.textContent=tileId===null?'':tileById(tileId).char;el.classList.toggle('filled',tileId!==null);el.classList.toggle('selected-target',selected!==null&&tileId===null)});
