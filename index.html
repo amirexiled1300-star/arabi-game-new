@@ -4739,6 +4739,227 @@ function showContestUnavailable(){
 })();
 </script>
 
+
+<script id="indexV18-account-and-menu-audio-repair">
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function validSavedAccount() {
+    try {
+      var session = JSON.parse(localStorage.getItem('arabic_baas_session_v1') || 'null');
+      return !!(session && session.access_token && session.user);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showAccountGate() {
+    var gate = $('arabicAccountGate');
+    if (!gate) return;
+    if (typeof window.arabicGateShow === 'function') {
+      window.arabicGateShow('user');
+    } else {
+      gate.classList.remove('hidden');
+    }
+    gate.classList.remove('hidden');
+  }
+
+  // The account-choice screen must retain all three entry paths.
+  window.arabicGateHome = function () {
+    var content = $('arabicGateContent');
+    if (!content) return;
+
+    content.innerHTML =
+      '<button class="arabic-gate-option primary" onclick="arabicGateShowEmail(\'login\')">' +
+        '<b>↩️ بازگشت به حساب کاربری قبلی</b>' +
+        '<small>ورود و بازیابی پیشرفت ذخیره‌شده</small>' +
+      '</button>' +
+      '<button class="arabic-gate-option" onclick="arabicGateShowEmail(\'signup\')">' +
+        '<b>✨ ساخت حساب کاربری جدید</b>' +
+        '<small>ساخت حساب با ایمیل و تأیید کد شش‌رقمی</small>' +
+      '</button>' +
+      '<button class="arabic-gate-option guest" onclick="arabicGateGuest()">' +
+        '<b>👤 ورود مهمان</b>' +
+        '<small>ادامهٔ بازی بدون حساب کاربری</small>' +
+      '</button>' +
+      '<div id="arabicGateExistingSession"></div>';
+
+    try {
+      var session = JSON.parse(localStorage.getItem('arabic_baas_session_v1') || 'null');
+      var email = session && session.user && session.user.email;
+      var slot = $('arabicGateExistingSession');
+      if (email && slot) {
+        var safeEmail = String(email).replace(/[&<>"']/g, function (ch) {
+          return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+        });
+        slot.innerHTML =
+          '<button class="arabic-gate-option" onclick="arabicGateContinueSession()">' +
+          '<b>ادامه با حساب ذخیره‌شده</b><small>' + safeEmail + '</small></button>';
+      }
+    } catch (e) {}
+  };
+
+  function hideWarning() {
+    var warning = $('browserDataWarning');
+    if (warning) warning.classList.add('hidden');
+    document.body.style.overflow = '';
+  }
+
+  window.showBrowserDataWarning = function (mode) {
+    var warning = $('browserDataWarning');
+    if (!warning) return;
+
+    window.__indexV18WarningMode = mode || 'guest';
+    var title = $('browserDataWarningTitle');
+    var text = $('browserDataWarningText');
+    var confirm = $('browserDataWarningConfirm');
+    var cancel = $('browserDataWarningCancel');
+    var actions = warning.querySelector('.browser-data-actions');
+
+    if (title) title.textContent = '⚠️ هشدار ورود به‌صورت مهمان';
+    if (text) {
+      text.innerHTML =
+        '<p class="browser-data-copy">با ورود مهمان، پیشرفت و اطلاعات بازی فقط در همین مرورگر و همین دستگاه ذخیره می‌شود و به حساب کاربری متصل نیست.</p>' +
+        '<div class="browser-data-alert">اگر اطلاعات مرورگر پاک شود یا مرورگر یا دستگاهت را عوض کنی، ممکن است پیشرفتت از بین برود و قابل‌بازیابی نباشد.</div>' +
+        '<p class="browser-data-copy">اگر می‌خواهی پیشرفتت به حساب کاربری متصل باشد، گزینهٔ ساخت حساب را انتخاب کن.</p>';
+    }
+    if (confirm) confirm.textContent = 'رد کردن و ادامه بازی';
+    if (cancel) {
+      cancel.textContent = 'بازگشت به انتخاب حساب';
+      cancel.classList.remove('hidden');
+    }
+
+    var create = $('browserDataWarningCreateAccount');
+    if (!create && actions) {
+      create = document.createElement('button');
+      create.id = 'browserDataWarningCreateAccount';
+      create.type = 'button';
+      create.className = 'browser-data-cancel';
+      create.textContent = 'ساخت حساب کاربری';
+      actions.insertBefore(create, confirm || null);
+    }
+    if (create) {
+      create.classList.remove('hidden');
+      create.onclick = function () {
+        hideWarning();
+        showAccountGate();
+        if (typeof window.arabicGateShowEmail === 'function') {
+          window.arabicGateShowEmail('signup');
+        }
+      };
+    }
+    if (cancel) {
+      cancel.onclick = function () {
+        hideWarning();
+        showAccountGate();
+      };
+    }
+
+    warning.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.confirmBrowserDataWarning = function () {
+    if ((window.__indexV18WarningMode || 'guest') !== 'guest') {
+      hideWarning();
+      showAccountGate();
+      return;
+    }
+    hideWarning();
+    try { localStorage.setItem('arabic_access_mode', 'guest'); } catch (e) {}
+    if (typeof window.refreshProfile === 'function') window.refreshProfile();
+    if (typeof window.arabicGateHide === 'function') window.arabicGateHide();
+    else {
+      var gate = $('arabicAccountGate');
+      if (gate) gate.classList.add('hidden');
+    }
+  };
+
+  window.closeBrowserDataWarning = function () {
+    hideWarning();
+    showAccountGate();
+  };
+
+  // Guest selection now always opens the warning first.
+  window.arabicGateGuest = function () {
+    window.showBrowserDataWarning('guest');
+  };
+
+  // First-time visitors see account choices; saved guests and valid accounts resume.
+  function initializeAccountEntry() {
+    if (validSavedAccount() || localStorage.getItem('arabic_access_mode') === 'guest') {
+      var gate = $('arabicAccountGate');
+      if (gate) gate.classList.add('hidden');
+      hideWarning();
+      return;
+    }
+    var startedAt = Date.now();
+    function waitForStartupLoader() {
+      var loader = $('startupLoader');
+      var visible = !!(loader && !loader.classList.contains('loader-hidden') &&
+        getComputedStyle(loader).display !== 'none' &&
+        getComputedStyle(loader).visibility !== 'hidden' &&
+        Number(getComputedStyle(loader).opacity || 1) > 0.02);
+      if (visible && Date.now() - startedAt < 60000) {
+        setTimeout(waitForStartupLoader, 180);
+        return;
+      }
+      showAccountGate();
+    }
+    waitForStartupLoader();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(initializeAccountEntry, 300);
+    }, { once: true });
+  } else {
+    setTimeout(initializeAccountEntry, 300);
+  }
+
+  // Warm up the menu track early, then start it on the first permitted user gesture.
+  function warmMenuTrack() {
+    var music = window.__v151MenuMusic;
+    if (!music || music.__indexV18Warm) return;
+    music.__indexV18Warm = true;
+    music.preload = 'auto';
+    music.setAttribute('playsinline', '');
+    try { music.load(); } catch (e) {}
+  }
+
+  function quizIsVisible() {
+    var page = $('treasureGamePage');
+    return !!(page && !page.classList.contains('hidden'));
+  }
+
+  function startMenuTrackFromGesture() {
+    var music = window.__v151MenuMusic;
+    if (!music || quizIsVisible() || !music.paused) return;
+    try {
+      var promise = music.play();
+      if (promise && typeof promise.catch === 'function') {
+        promise.catch(function () {
+          // Browser policy may reject the first attempt; the next user gesture retries.
+        });
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', warmMenuTrack, { once: true });
+  } else {
+    warmMenuTrack();
+  }
+  document.addEventListener('pointerdown', startMenuTrackFromGesture, { capture: true, passive: true });
+  document.addEventListener('keydown', startMenuTrackFromGesture, true);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !quizIsVisible()) startMenuTrackFromGesture();
+  });
+})();
+</script>
+
 </body></html>
 
 <style id="indexV8-navigation-redesign">
@@ -4917,5 +5138,73 @@ function showContestUnavailable(){
 })();
 </script>
 
+
+
+<style id="indexV19-offline-status-style">
+#indexV19OfflineNotice{position:fixed;z-index:10010;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:min(620px,calc(100% - 24px));margin:0 auto;padding:12px 15px;border:1px solid #c9bcff;border-radius:16px;background:linear-gradient(120deg,#33256f,#5946ad 68%,#7660dc);color:#fff;box-shadow:0 12px 32px #21164c55;display:flex;align-items:center;gap:11px;direction:rtl;text-align:right;font:700 13px/1.9 Tahoma,Arial,sans-serif;animation:indexV19NoticeIn .2s ease-out}
+#indexV19OfflineNotice[hidden]{display:none!important}
+#indexV19OfflineNotice .i19-icon{width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:#ffffff20;border:1px solid #ffffff35;display:grid;place-items:center;font-size:18px}
+#indexV19OfflineNotice .i19-copy{min-width:0;flex:1}
+#indexV19OfflineNotice .i19-copy b{display:block;color:#fff;font-size:13px}
+#indexV19OfflineNotice .i19-copy span{display:block;color:#f0ecff;font-weight:500;font-size:11px}
+@keyframes indexV19NoticeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#indexV19OfflineNotice{animation:none}}
+</style>
+<script id="indexV19-offline-status-and-account-guard">
+(function(){
+  'use strict';
+  var noticeId='indexV19OfflineNotice';
+  function getNotice(){
+    var node=document.getElementById(noticeId);
+    if(node)return node;
+    node=document.createElement('div');
+    node.id=noticeId;
+    node.setAttribute('role','status');
+    node.setAttribute('aria-live','polite');
+    node.innerHTML='<span class="i19-icon" aria-hidden="true">📡</span><span class="i19-copy"><b>اتصال اینترنت قطع شده است</b><span>بخش‌های آفلاین بازی همچنان کار می‌کنند؛ ترجمه آنلاین و همگام‌سازی حساب ممکن است موقتاً در دسترس نباشند.</span></span>';
+    document.body.appendChild(node);
+    return node;
+  }
+  function showOfflineNotice(){
+    if(!document.body)return;
+    var node=getNotice();
+    node.hidden=false;
+  }
+  function hideOfflineNotice(){
+    var node=document.getElementById(noticeId);
+    if(node)node.remove();
+  }
+  window.addEventListener('offline',showOfflineNotice);
+  window.addEventListener('online',hideOfflineNotice);
+  if(navigator.onLine===false){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showOfflineNotice,{once:true});
+    else showOfflineNotice();
+  }
+
+  // Keep the V18 account-choice and guest-warning flow active; do not touch saved progress.
+  function ensureAccountChoiceFlow(){
+    var gate=document.getElementById('arabicAccountGate');
+    if(!gate)return;
+    var guest=false, validAccount=false;
+    try{
+      guest=localStorage.getItem('arabic_access_mode')==='guest';
+      var session=JSON.parse(localStorage.getItem('arabic_baas_session_v1')||'null');
+      validAccount=!!(session&&session.access_token&&session.user);
+    }catch(e){}
+    if(guest||validAccount){
+      gate.classList.add('hidden');
+      return;
+    }
+    if(typeof window.arabicGateHome==='function')window.arabicGateHome();
+    // V18 owns the startup timing and waits until its loading screen has finished.
+    if(typeof window.showBrowserDataWarning!=='function' || typeof window.confirmBrowserDataWarning!=='function')return;
+    if(typeof window.arabicGateGuest!=='function'){
+      window.arabicGateGuest=function(){window.showBrowserDataWarning('guest');};
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ensureAccountChoiceFlow,{once:true});
+  else setTimeout(ensureAccountChoiceFlow,0);
+})();
+</script>
 </body>
 </html>
