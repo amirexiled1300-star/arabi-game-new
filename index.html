@@ -1518,7 +1518,7 @@ document.addEventListener('visibilitychange',()=>{
    if(!first&&!last&&full){const bits=full.split(/\s+/);first=bits.shift()||'';last=bits.join(' ');}
    if(!first&&!last){
     const cachedEmail=cachedEmailBeforeAuth;if(cachedEmail.toLowerCase()===email.toLowerCase()){const cached=(get('shahr_v7_display')||'').trim();if(cached&&cached!=='حساب مهمان'){const bits=cached.split(/\s+/);first=bits.shift()||'';last=bits.join(' ');school=get('shahr_v7_school');}}
-    try{const u=await authRequest('/auth/v1/user','GET',undefined,d.access_token);const m=u.user_metadata||{};first=m.first_name||'';last=m.last_name||'';school=m.school_name||'';const f=(m.full_name||m.name||'').trim();if(!first&&!last&&f){const b=f.split(/\s+/);first=b.shift()||'';last=b.join(' ');}}catch(e){}
+    try{const u=await authRequest('/auth/v1/user','GET',undefined,d.access_token);const m=u.user_metadata||u.raw_user_meta_data||{};const remoteFirst=(m.first_name||'').trim(),remoteLast=(m.last_name||'').trim(),remoteSchool=(m.school_name||'').trim();const f=(m.full_name||m.name||'').trim();if(remoteFirst||remoteLast){first=remoteFirst||first;last=remoteLast||last;school=remoteSchool||school;}else if(f){const b=f.split(/\s+/);first=b.shift()||first;last=b.join(' ')||last;school=remoteSchool||school;}}catch(e){}
    }
    if(first||last){setProfile(first,last,school);try{await authRequest('/auth/v1/user','PUT',{data:{first_name:first,last_name:last,full_name:first+' '+last,school_name:school||''}},d.access_token);}catch(e){}await initializeServerPlayer();if(typeof window.startGame==='function')window.startGame();}
    else{if($('profileCard'))$('profileCard').classList.remove('hidden');if($('accountStart'))$('accountStart').classList.add('hidden');if($('emailCard'))$('emailCard').classList.add('hidden');if($('codeCard'))$('codeCard').classList.add('hidden');if($('profileStatus'))$('profileStatus').textContent='برای اولین ورود، مشخصاتت را وارد کن.';}
@@ -1533,8 +1533,11 @@ document.addEventListener('visibilitychange',()=>{
   try{
    const t=get(ACCESS);if(!t)throw new Error('نشست حساب کاربری منقضی شده؛ دوباره با ایمیل وارد شو.');
    const metadata={first_name:first,last_name:last,full_name:first+' '+last,school_name:school};
-   await authRequest('/auth/v1/user','PUT',{data:metadata},t);
-   setProfile(first,last,school);await initializeServerPlayer();
+   const saved=await authRequest('/auth/v1/user','PUT',{data:metadata},t);
+   const savedMeta=saved.user_metadata||saved.raw_user_meta_data||{};
+   setProfile(savedMeta.first_name||first,savedMeta.last_name||last,savedMeta.school_name??school);
+   put('shahr_v7_email',get('shahr_v7_email')||pendingEmail);
+   await initializeServerPlayer();
    guestMode=false;if(typeof window.startGame==='function')window.startGame();
   }catch(e){if($('profileStatus'))$('profileStatus').textContent=(e.message||'ذخیره مشخصات ناموفق بود.')+'؛ دوباره تلاش کن.';}
   finally{this.disabled=false;}
