@@ -1564,6 +1564,85 @@ document.addEventListener('visibilitychange',()=>{
  },{once:true});
 })();
 </script>
+
+<style id="v65-secure-competition-ui">
+#secureCompetitionLayer{position:fixed;inset:0;z-index:1000000;background:rgba(5,13,30,.96);display:none;align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:inherit;color:#fff}
+#secureCompetitionLayer .sc-panel{width:min(560px,100%);max-height:92dvh;overflow:auto;background:linear-gradient(155deg,#234b78,#102846);border:1px solid #8db9e8;border-radius:24px;padding:20px;box-shadow:0 20px 70px #0009}
+#secureCompetitionLayer .sc-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+#secureCompetitionLayer .sc-title{font-size:20px;font-weight:1000}#secureCompetitionLayer .sc-progress{font-size:13px;color:#cde4ff}
+#secureCompetitionLayer .sc-question{font-size:19px;line-height:1.9;font-weight:900;margin:16px 0}
+#secureCompetitionLayer .sc-options{display:grid;gap:10px}#secureCompetitionLayer .sc-option{width:100%;text-align:right;padding:13px 15px;border-radius:14px;border:1px solid #a9c8eb;background:#315b87;color:white;font:inherit;font-weight:800;cursor:pointer}
+#secureCompetitionLayer .sc-option:disabled{opacity:.65;cursor:default}#secureCompetitionLayer .sc-status{min-height:28px;line-height:1.8;color:#ffe29b;margin:12px 0}
+#secureCompetitionLayer .sc-close{border:0;border-radius:12px;padding:10px 15px;background:#d9e8fa;color:#173451;font:inherit;font-weight:900}
+#secureCompetitionLayer .sc-loading{text-align:center;padding:30px 8px;line-height:2}
+</style>
+<script id="v65-secure-competition-client">
+(()=>{
+ 'use strict';
+ const API=(window.BAAS_URL||'https://rhlm9eyetklw59gx1u92.baas.arianet.app')+'/functions/v1/secure-quiz';
+ const KEY=window.BAAS_KEY||'baas_pub_83ZLuXG3P4ldX4nB6ekvDORAP0OIL9hn';
+ const $=id=>document.getElementById(id);
+ let layer=null,attemptId=null,busy=false,ended=false;
+ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ function token(){try{return localStorage.getItem('shahr_v58_access_token')||''}catch(e){return ''}}
+ function ensureLayer(){
+  if(layer)return layer;
+  layer=document.createElement('div');layer.id='secureCompetitionLayer';
+  layer.innerHTML='<section class="sc-panel" role="dialog" aria-modal="true"><div class="sc-top"><div class="sc-title">🏆 مسابقات آموزشخانه</div><button class="sc-close" id="scClose">خروج</button></div><div id="scBody" class="sc-loading">در حال آماده‌سازی مسابقه…</div></section>';
+  document.body.appendChild(layer);
+  $('scClose').addEventListener('click',close);
+  return layer;
+ }
+ function close(){
+  if(busy)return;
+  if(attemptId&&!ended){$('scBody').innerHTML='<div class="sc-loading">این تلاش نیمه‌تمام باقی می‌ماند و جایزه‌ای ثبت نمی‌شود.</div><button class="sc-close" id="scDone">بستن</button>';$('scDone').onclick=()=>{layer.style.display='none';attemptId=null;ended=true;window.endCompetitionSessionGuard?.()};return;}
+  layer.style.display='none';window.endCompetitionSessionGuard?.();
+ }
+ async function call(action,extra={}){
+  const t=token();if(!t)throw new Error('نشست حساب کاربری معتبر نیست. دوباره وارد حساب شو.');
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000);
+  try{
+   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':KEY,'Authorization':'Bearer '+t},body:JSON.stringify({action,...extra}),cache:'no-store',signal:ctl.signal});
+   const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.message||'سرور مسابقات پاسخ معتبر نداد.');return d;
+  }catch(e){if(e.name==='AbortError')throw new Error('پاسخ سرور بیش از حد طول کشید. نتیجه‌ای ثبت نشده است.');throw e}finally{clearTimeout(timer)}
+ }
+ function showError(msg){$('scBody').innerHTML='<div class="sc-loading">⚠️<br>'+esc(msg)+'<br><br><button class="sc-close" id="scErrorClose">بستن</button></div>';$('scErrorClose').onclick=()=>{layer.style.display='none';window.endCompetitionSessionGuard?.()};}
+ function renderQuestion(data){
+  const q=data.question||data.current_question||data;
+  const opts=q.options||q.choices;
+  if(!Array.isArray(opts)||opts.length!==4||!q.text&&!q.question)throw new Error('ساختار سؤال دریافتی از سرور معتبر نیست.');
+  const n=Number(data.question_number||data.number||1),total=Number(data.total_questions||30);
+  $('scBody').innerHTML='<div class="sc-progress">سؤال '+esc(n)+' از '+esc(total)+'</div><div class="sc-question">'+esc(q.text||q.question)+'</div><div class="sc-options">'+opts.map((o,i)=>'<button class="sc-option" data-answer="'+i+'">'+esc(typeof o==='string'?o:(o.text||o.label||o.answer||''))+'</button>').join('')+'</div><div class="sc-status" id="scStatus">پاسخ درست را انتخاب کن.</div>';
+  $('scBody').querySelectorAll('[data-answer]').forEach(b=>b.addEventListener('click',()=>submitAnswer(Number(b.dataset.answer))));
+ }
+ async function submitAnswer(index){
+  if(busy||ended||!attemptId)return;busy=true;
+  $('scBody').querySelectorAll('.sc-option').forEach(b=>b.disabled=true);$('scStatus').textContent='در حال بررسی پاسخ…';
+  try{
+   const d=await call('answer',{attempt_id:attemptId,answer_index:index});
+   if(d.completed||d.finished){finishScreen(d);return}
+   if(d.question||d.current_question){renderQuestion(d);return}
+   throw new Error('سرور پاسخ سؤال بعدی را ارسال نکرد.');
+  }catch(e){showError(e.message||'ارسال پاسخ ناموفق بود.');}finally{busy=false}
+ }
+ function finishScreen(d){ended=true;attemptId=null;const coins=Number(d.coins_awarded||d.reward||0);const correct=d.correct_count==null?'':('تعداد پاسخ درست: '+esc(d.correct_count)+' از '+esc(d.total_questions||30));
+  $('scBody').innerHTML='<div class="sc-loading"><div style="font-size:42px">🏁</div><h2>آزمون تمام شد</h2><p>'+correct+'</p><p style="font-size:22px;color:#ffe08a;font-weight:1000">🪙 '+esc(coins)+' سکه</p><p>نتیجه از سرور دریافت شد.</p><button class="sc-close" id="scFinishClose">بازگشت</button></div>';
+  $('scFinishClose').onclick=()=>{layer.style.display='none';window.endCompetitionSessionGuard?.()};
+ }
+ window.openCompetitionEntry=async function(){
+  ensureLayer();layer.style.display='flex';$('scBody').innerHTML='<div class="sc-loading">در حال بررسی حساب و اتصال به سرور…</div>';
+  try{
+   if(typeof window.beginCompetitionSessionGuard!=='function')throw new Error('بررسی امنیتی مسابقات در دسترس نیست.');
+   const ok=await window.beginCompetitionSessionGuard();if(!ok){layer.style.display='none';return;}
+   $('scBody').innerHTML='<div class="sc-loading">اتصال برقرار شد؛ در حال دریافت آزمون از سرور…</div>';
+   const d=await call('start');
+   attemptId=d.attempt_id||d.attemptId;if(!attemptId)throw new Error('سرور شناسهٔ معتبر برای شروع آزمون نفرستاد.');
+   ended=false;renderQuestion(d);
+  }catch(e){showError(e.message||'شروع مسابقه ممکن نشد. هیچ سکه‌ای ثبت نشده است.');}
+ };
+})();
+</script>
+
 </body></html>
 <style id="gear-state-colors-v47">
 .edu-gear-piece .gear-drag-handle{color:#aeb9c5;text-shadow:0 0 5px #dce5ef,0 0 10px #7f8d9c;filter:drop-shadow(0 0 4px #aab6c2);}
