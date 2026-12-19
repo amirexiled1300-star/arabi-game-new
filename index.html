@@ -1320,7 +1320,7 @@ document.addEventListener('visibilitychange',()=>{
  'use strict';
  const URL=BAAS_URL, KEY=BAAS_KEY;
  const ACCESS_KEY='shahr_v58_access_token', REFRESH_KEY='shahr_v58_refresh_token', EXP_KEY='shahr_v58_token_expiry';
- let initialized=false;
+ let syncTimer=null, syncing=false, initialized=false;
  const byId=id=>document.getElementById(id);
  const read=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
  const write=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
@@ -1358,22 +1358,21 @@ document.addEventListener('visibilitychange',()=>{
   if(initialized||!isAccount())return;
   const token=await getToken(); if(!token)return;
   const name=displayName();
-  // New leaderboard profiles always start at zero. Never trust a client-supplied coin balance.
   const serverCoins=await rpc('initialize_my_player',{p_display_name:name,p_initial_coins:0},token);
   const value=Number(serverCoins);
   if(Number.isFinite(value)&&value>=0){coins=value;try{localStorage.setItem('shahr_v7_coins',String(coins));}catch(e){} }
   if(typeof updateCoins==='function')updateCoins();
   initialized=true;
  }
- // Client-side coin synchronization is deliberately disabled. Only a future
- // server-verified competition RPC may award or change leaderboard coins.
+ // Client-side balance synchronization is intentionally disabled.
+ // Competition rewards must be granted and calculated by trusted server-side RPCs only.
  // Persist the authenticated session returned by the existing email-code verification flow.
  const oldVerify=byId('verifyCode')?.onclick;
  if(oldVerify){byId('verifyCode').onclick=async function(ev){await oldVerify.call(this,ev);try{if(verifiedUser&&saveSession(verifiedUser)&&isAccount()&&read('shahr_v7_display')!=='حساب مهمان'){await initializeAccount();}}catch(e){console.warn('Account leaderboard setup:',e.message);}};}
  // When the profile form is completed, initialize its server-side public leaderboard profile.
  const oldSaveProfile=byId('saveProfile')?.onclick;
  if(oldSaveProfile){byId('saveProfile').onclick=async function(ev){await oldSaveProfile.call(this,ev);try{if(verifiedUser&&saveSession(verifiedUser)&&isAccount())await initializeAccount();}catch(e){console.warn('Profile leaderboard setup:',e.message);}};}
- // Do not send browser coin values to the database when the UI balance changes.
+ // Do not send browser-controlled coin balances to the server.
  async function renderLeaderboard(){
   const status=byId('leaderboardStatus'),list=byId('leaderboardList');if(!status||!list)return;
   status.textContent='در حال دریافت رتبه‌بندی…';list.innerHTML='';
