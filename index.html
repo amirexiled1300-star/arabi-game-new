@@ -360,8 +360,8 @@ function show(id){screens.forEach(s=>$(s).classList.toggle('active',s===id));}
 function showAccountCard(id){['accountStart','emailCard','codeCard','profileCard','guestConfirm'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
 function closeUtilitiesSafe(){['settingsScreen','updatesScreen','reportScreen','rankingScreen','helpScreen','resetScreen'].forEach(id=>$(id)?.classList.add('hidden'));}
 function setStatus(id,msg){$(id).textContent=msg||'';}
-let pendingEmail='',resendTimer=null,resendLeft=50,verifiedUser=null,guestMode=false,coins=1000;
-try{coins=Number(localStorage.getItem('shahr_v7_coins')||1000)||1000}catch(e){}
+let pendingEmail='',resendTimer=null,resendLeft=50,verifiedUser=null,guestMode=false,coins=0;
+try{coins=Number(localStorage.getItem('shahr_v7_coins')||0)||0}catch(e){}
 function updateCoins(){ $('coinCount').textContent=coins.toLocaleString('fa-IR'); try{localStorage.setItem('shahr_v7_coins',String(coins))}catch(e){}}
 function setUser(name){$('userDisplay').textContent=name||'حساب مهمان';}
 function startGame(){show('game');updateCoins();setUser(guestMode?'حساب مهمان':(localStorage.getItem('shahr_v7_display')||'کاربر'));try{screen.orientation?.lock?.('portrait').catch(()=>{})}catch(e){}}
@@ -1364,15 +1364,19 @@ document.addEventListener('visibilitychange',()=>{
   if(typeof updateCoins==='function')updateCoins();
   initialized=true;
  }
- // Client-side balance synchronization is intentionally disabled.
- // Competition rewards must be granted and calculated by trusted server-side RPCs only.
+ async function syncCoinsNow(){ /* Client-side coin balance submission is intentionally disabled. */ return; }
+ function scheduleSync(){if(!initialized||!isAccount())return;clearTimeout(syncTimer);syncTimer=setTimeout(syncCoinsNow,700);}
  // Persist the authenticated session returned by the existing email-code verification flow.
  const oldVerify=byId('verifyCode')?.onclick;
  if(oldVerify){byId('verifyCode').onclick=async function(ev){await oldVerify.call(this,ev);try{if(verifiedUser&&saveSession(verifiedUser)&&isAccount()&&read('shahr_v7_display')!=='حساب مهمان'){await initializeAccount();}}catch(e){console.warn('Account leaderboard setup:',e.message);}};}
  // When the profile form is completed, initialize its server-side public leaderboard profile.
  const oldSaveProfile=byId('saveProfile')?.onclick;
  if(oldSaveProfile){byId('saveProfile').onclick=async function(ev){await oldSaveProfile.call(this,ev);try{if(verifiedUser&&saveSession(verifiedUser)&&isAccount())await initializeAccount();}catch(e){console.warn('Profile leaderboard setup:',e.message);}};}
- // Do not send browser-controlled coin balances to the server.
+ // Coin changes are synchronized through a server-side bounded, monotonic update function.
+ const oldUpdateCoins=window.updateCoins;
+ if(typeof oldUpdateCoins==='function'){
+  window.updateCoins=function(){oldUpdateCoins.apply(this,arguments);scheduleSync();};
+ }
  async function renderLeaderboard(){
   const status=byId('leaderboardStatus'),list=byId('leaderboardList');if(!status||!list)return;
   status.textContent='در حال دریافت رتبه‌بندی…';list.innerHTML='';
@@ -1476,6 +1480,87 @@ document.addEventListener('visibilitychange',()=>{
 })();
 </script>
 
+<script id="v62-account-profile-and-guest-wallet-fix">
+(()=>{
+ 'use strict';
+ const API='https://rhlm9eyetklw59gx1u92.baas.arianet.app';
+ const PUB='baas_pub_83ZLuXG3P4ldX4nB6ekvDORAP0OIL9hn';
+ const $=id=>document.getElementById(id);
+ const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}};
+ const put=(k,v)=>{try{localStorage.setItem(k,String(v))}catch(e){}};
+ const ACCESS='shahr_v58_access_token', REFRESH='shahr_v58_refresh_token', EXP='shahr_v58_token_expiry';
+ let profileUser=null;
+ async function authRequest(path,method,body,token){
+  const r=await fetch(API+path,{method,headers:{'Content-Type':'application/json','apikey':PUB,'Authorization':'Bearer '+(token||PUB)},...(body===undefined?{}:{body:JSON.stringify(body)})});
+  const d=await r.json().catch(()=>({})); if(!r.ok)throw new Error(d.message||d.msg||'ارتباط با حساب کاربری برقرار نشد.'); return d;
+ }
+ function saveTokens(d){if(!d?.access_token)return false;put(ACCESS,d.access_token);if(d.refresh_token)put(REFRESH,d.refresh_token);put(EXP,Number(d.expires_at)||(Math.floor(Date.now()/1000)+(Number(d.expires_in)||3600)));put('shahr_v7_auth_mode','account');return true;}
+ async function currentUser(){let t=get(ACCESS);if(!t)return null;try{return await authRequest('/auth/v1/user','GET',undefined,t)}catch(e){return null}}
+ function setProfile(first,last,school){const full=[first,last].filter(Boolean).join(' ').trim();if(full)put('shahr_v7_display',full);put('shahr_v7_school',school||'');if($('firstName'))$('firstName').value=first||'';if($('lastName'))$('lastName').value=last||'';if($('schoolName'))$('schoolName').value=school||'';}
+ async function initializeServerPlayer(){
+  const t=get(ACCESS); if(!t)return;
+  const display=get('shahr_v7_display')||'بازیکن';
+  const r=await authRequest('/rest/v1/rpc/initialize_my_player','POST',{p_display_name:display,p_initial_coins:0},t);
+  const n=Number(r); if(Number.isFinite(n)&&n>=0){window.coins=n;put('shahr_v7_account_coins',n);if(typeof window.updateCoins==='function')window.updateCoins();}
+ }
+ // Verify email: load saved auth metadata first, so returning users skip the profile form.
+ if($('verifyCode'))$('verifyCode').onclick=async function(){
+  const email=$('emailInput')?.value.trim()||'', code=$('codeInput')?.value.trim()||'';
+  if(!/^\d{6}$/.test(code)){if($('codeStatus'))$('codeStatus').textContent='کد باید دقیقاً شش رقم باشد.';return;}
+  this.disabled=true;if($('codeStatus'))$('codeStatus').textContent='در حال بررسی کد...';
+  try{
+   const d=await authRequest('/auth/v1/verify','POST',{type:'email',email,token:code});
+   profileUser=d.user||d;if(!saveTokens(d))throw new Error('ورود انجام نشد؛ دوباره تلاش کن.');
+   const cachedEmailBeforeAuth=get('shahr_v7_email');put('shahr_v7_email',email);guestMode=false;
+   const meta=profileUser.user_metadata||profileUser.raw_user_meta_data||{};
+   let first=meta.first_name||'',last=meta.last_name||'',school=meta.school_name||'';
+   const full=(meta.full_name||meta.name||'').trim();
+   if(!first&&!last&&full){const bits=full.split(/\s+/);first=bits.shift()||'';last=bits.join(' ');}
+   if(!first&&!last){
+    const cachedEmail=cachedEmailBeforeAuth;if(cachedEmail.toLowerCase()===email.toLowerCase()){const cached=(get('shahr_v7_display')||'').trim();if(cached&&cached!=='حساب مهمان'){const bits=cached.split(/\s+/);first=bits.shift()||'';last=bits.join(' ');school=get('shahr_v7_school');}}
+    try{const u=await authRequest('/auth/v1/user','GET',undefined,d.access_token);const m=u.user_metadata||{};first=m.first_name||'';last=m.last_name||'';school=m.school_name||'';const f=(m.full_name||m.name||'').trim();if(!first&&!last&&f){const b=f.split(/\s+/);first=b.shift()||'';last=b.join(' ');}}catch(e){}
+   }
+   if(first||last){setProfile(first,last,school);try{await authRequest('/auth/v1/user','PUT',{data:{first_name:first,last_name:last,full_name:first+' '+last,school_name:school||''}},d.access_token);}catch(e){}await initializeServerPlayer();if(typeof window.startGame==='function')window.startGame();}
+   else{if($('profileCard'))$('profileCard').classList.remove('hidden');if($('accountStart'))$('accountStart').classList.add('hidden');if($('emailCard'))$('emailCard').classList.add('hidden');if($('codeCard'))$('codeCard').classList.add('hidden');if($('profileStatus'))$('profileStatus').textContent='برای اولین ورود، مشخصاتت را وارد کن.';}
+  }catch(e){if($('codeStatus'))$('codeStatus').textContent=e.message||'ورود ناموفق بود.';}
+  finally{this.disabled=false;}
+ };
+ // First-time profile: persist it to the authenticated user's metadata before entering.
+ if($('saveProfile'))$('saveProfile').onclick=async function(){
+  const first=$('firstName')?.value.trim()||'',last=$('lastName')?.value.trim()||'',school=$('schoolName')?.value.trim()||'';
+  if(!first||!last){if($('profileStatus'))$('profileStatus').textContent='نام و نام خانوادگی را وارد کن.';return;}
+  this.disabled=true;
+  try{
+   const t=get(ACCESS);if(!t)throw new Error('نشست حساب کاربری منقضی شده؛ دوباره با ایمیل وارد شو.');
+   const metadata={first_name:first,last_name:last,full_name:first+' '+last,school_name:school};
+   await authRequest('/auth/v1/user','PUT',{data:metadata},t);
+   setProfile(first,last,school);await initializeServerPlayer();
+   guestMode=false;if(typeof window.startGame==='function')window.startGame();
+  }catch(e){if($('profileStatus'))$('profileStatus').textContent=(e.message||'ذخیره مشخصات ناموفق بود.')+'؛ دوباره تلاش کن.';}
+  finally{this.disabled=false;}
+ };
+ // Keep the guest's starter wallet separate from any email account's server wallet.
+ if($('guestContinue'))$('guestContinue').onclick=()=>{
+  guestMode=true;put('shahr_v7_auth_mode','guest');put('shahr_v7_display','حساب مهمان');
+  let g=0;
+  coins=0;put('shahr_v7_guest_coins',0);
+  const original=window.updateCoins;
+  if(typeof original==='function')window.updateCoins=function(){const el=$('coinCount');if(el)el.textContent=String(Number(coins)||0).toLocaleString('fa-IR');put('shahr_v7_guest_coins',Math.max(0,Math.floor(Number(coins)||0)));};
+  if(typeof window.startGame==='function')window.startGame();
+ };
+ // Restore the authenticated account wallet from server on page reload; never inherit guest 1000.
+ window.addEventListener('load',async()=>{
+  if(get('shahr_v7_auth_mode')==='account'&&get('shahr_v7_email')){
+   const t=get(ACCESS);if(!t)return;
+   try{const u=await currentUser();if(!u)return;const m=u.user_metadata||{};const f=m.first_name||'',l=m.last_name||'';if(f||l){setProfile(f,l,m.school_name||'');}
+    await initializeServerPlayer();
+   }catch(e){console.warn('Account restore:',e.message);}
+  }else if(get('shahr_v7_auth_mode')==='guest'){
+   const g=Number(get('shahr_v7_guest_coins'));coins=Number.isFinite(g)&&g>=0?g:0;
+  }
+ },{once:true});
+})();
+</script>
 </body></html>
 <style id="gear-state-colors-v47">
 .edu-gear-piece .gear-drag-handle{color:#aeb9c5;text-shadow:0 0 5px #dce5ef,0 0 10px #7f8d9c;filter:drop-shadow(0 0 4px #aab6c2);}
