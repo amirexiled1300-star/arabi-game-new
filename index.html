@@ -1486,6 +1486,16 @@ document.addEventListener('visibilitychange',()=>{
  function setProfile(first,last,school){const full=[first,last].filter(Boolean).join(' ').trim();if(full)put('shahr_v7_display',full);put('shahr_v7_school',school||'');if($('firstName'))$('firstName').value=first||'';if($('lastName'))$('lastName').value=last||'';if($('schoolName'))$('schoolName').value=school||'';}
  async function initializeServerPlayer(){
   const t=get(ACCESS); if(!t)return;
+  // Restore the player's chosen display name from the server before initializing the leaderboard.
+  try{
+   const savedName=await authRequest('/rest/v1/rpc/get_my_player_display_name','POST',{},t);
+   const chosen=String(savedName||'').trim();
+   if(chosen){
+    put('shahr_v7_display',chosen);
+    if($('userDisplay'))$('userDisplay').textContent=chosen;
+    if($('settingsUserName'))$('settingsUserName').textContent=chosen;
+   }
+  }catch(e){console.warn('Saved player name restore:',e.message);}
   const display=get('shahr_v7_display')||'بازیکن';
   const r=await authRequest('/rest/v1/rpc/initialize_my_player','POST',{p_display_name:display,p_initial_coins:0},t);
   const n=Number(r); if(Number.isFinite(n)&&n>=0){window.coins=n;put('shahr_v7_account_coins',n);if(typeof window.updateCoins==='function')window.updateCoins();}
@@ -2299,7 +2309,7 @@ const back=$('educationBack');if(back)back.addEventListener('click',()=>{$('eduG
    universal.addEventListener('click',()=>{if(!$('helpScreen')?.classList.contains('hidden'))closeHelp();},true);
  }
  // Refresh the displayed version wherever it appears.
- document.querySelectorAll('.version-banner strong').forEach(e=>e.textContent='2.2.21');
+ document.querySelectorAll('.version-banner strong').forEach(e=>e.textContent='2.2.22');
 })();
 </script>
 
